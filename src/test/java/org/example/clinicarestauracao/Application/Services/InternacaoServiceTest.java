@@ -35,6 +35,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -1486,6 +1487,126 @@ class InternacaoServiceTest
 
         Mockito.verify(repository).findInternacaoByDataEntradaBetween(inicio, fim, pageable);
         Mockito.verifyNoMoreInteractions(repository);
+    }
+
+    // Testes findAllInternacoesWithSpecifications
+
+    @DisplayName("Deve buscar internações paginadas aplicando os filtros informados")
+    @Test
+    void shouldFindInternacoesWithSpecificationsAndReturnPage()
+    {
+        String termo = "  529.982.247-25  ";
+        Long convenioId = 2L;
+        TreatmentStage stage = TreatmentStage.PROXIMO_ALTA;
+        LocalDate dataInicio = LocalDate.of(2026, 1, 1);
+        LocalDate dataFim = LocalDate.of(2026, 12, 31);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Internacao> expectedPage = new PageImpl<>(
+                List.of(InternacaoTestBuilder.newInternacao().build()), pageable, 1);
+
+        Mockito.when(repository.findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable)))
+                .thenReturn(expectedPage);
+
+        Page<Internacao> response = service.findAllInternacoesWithSpecifications(
+                termo, convenioId, stage, dataInicio, dataFim, pageable);
+
+        assertSame(expectedPage, response);
+        Mockito.verify(repository).findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable));
+        Mockito.verify(repository, Mockito.never()).findAll(pageable);
+        Mockito.verifyNoMoreInteractions(repository);
+    }
+
+    @DisplayName("Deve aplicar os demais filtros quando o termo for nulo")
+    @Test
+    void shouldApplyOtherSpecificationsWhenTermIsNull()
+    {
+        Long convenioId = 2L;
+        LocalDate dataInicio = LocalDate.of(2026, 1, 1);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Internacao> expectedPage = Page.empty(pageable);
+
+        Mockito.when(repository.findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable)))
+                .thenReturn(expectedPage);
+
+        Page<Internacao> response = service.findAllInternacoesWithSpecifications(
+                null, convenioId, null, dataInicio, null, pageable);
+
+        assertSame(expectedPage, response);
+        Mockito.verify(repository).findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable));
+        Mockito.verify(repository, Mockito.never()).findAll(pageable);
+        Mockito.verifyNoMoreInteractions(repository);
+    }
+
+    @DisplayName("Deve tratar termo em branco como ausente e aceitar somente data final")
+    @Test
+    void shouldTreatBlankTermAsAbsentAndAllowOnlyEndDate()
+    {
+        LocalDate dataFim = LocalDate.of(2026, 12, 31);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Internacao> expectedPage = Page.empty(pageable);
+
+        Mockito.when(repository.findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable)))
+                .thenReturn(expectedPage);
+
+        Page<Internacao> response = service.findAllInternacoesWithSpecifications(
+                "   ", null, null, null, dataFim, pageable);
+
+        assertSame(expectedPage, response);
+        Mockito.verify(repository).findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable));
+        Mockito.verify(repository, Mockito.never()).findAll(pageable);
+        Mockito.verifyNoMoreInteractions(repository);
+    }
+
+    @DisplayName("Deve executar a busca paginada quando nenhum filtro for informado")
+    @Test
+    void shouldFindAllInternacoesWithSpecificationsWhenNoFiltersAreProvided()
+    {
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Internacao> expectedPage = Page.empty(pageable);
+
+        Mockito.when(repository.findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable)))
+                .thenReturn(expectedPage);
+
+        Page<Internacao> response = service.findAllInternacoesWithSpecifications(
+                null, null, null, null, null, pageable);
+
+        assertSame(expectedPage, response);
+        Mockito.verify(repository).findAll(Mockito.<Specification<Internacao>>any(), Mockito.eq(pageable));
+        Mockito.verify(repository, Mockito.never()).findAll(pageable);
+        Mockito.verifyNoMoreInteractions(repository);
+    }
+
+    @DisplayName("Deve rejeitar data inicial anterior a 1900 na busca com Specifications")
+    @Test
+    void shouldRejectStartDateBefore1900WhenSearchingWithSpecifications()
+    {
+        LocalDate dataInicio = LocalDate.of(1899, 12, 31);
+        Pageable pageable = PageRequest.of(0, 10);
+
+        InternacaoInvalidQueryException exception = assertThrows(
+                InternacaoInvalidQueryException.class,
+                () -> service.findAllInternacoesWithSpecifications(
+                        null, null, null, dataInicio, null, pageable));
+
+        assertEquals("Data de inicio não pode ser anterior a 1900.", exception.getMessage());
+        Mockito.verifyNoInteractions(repository);
+    }
+
+    @DisplayName("Deve rejeitar data inicial posterior à data final na busca com Specifications")
+    @Test
+    void shouldRejectStartDateAfterEndDateWhenSearchingWithSpecifications()
+    {
+        LocalDate dataInicio = LocalDate.of(2026, 12, 31);
+        LocalDate dataFim = LocalDate.of(2026, 1, 1);
+        Pageable pageable = PageRequest.of(0, 10);
+
+        InternacaoInvalidQueryException exception = assertThrows(
+                InternacaoInvalidQueryException.class,
+                () -> service.findAllInternacoesWithSpecifications(
+                        null, null, null, dataInicio, dataFim, pageable));
+
+        assertEquals("Data de inicio não pode ser posterior a data de fim.", exception.getMessage());
+        Mockito.verifyNoInteractions(repository);
     }
 
 

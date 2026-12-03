@@ -12,6 +12,8 @@ import org.example.clinicarestauracao.Domain.Entities.Internacao;
 import org.example.clinicarestauracao.Domain.Enums.TreatmentStage;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -181,5 +183,13 @@ public class InternacaoController
     public ResponseEntity<List<InternacaoMonthlyMovement>> findReportMonthlyMovement(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim)
     {
         return ResponseEntity.ok().body(service.findReportMonthlyMovement(inicio, fim));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<PageResponseDto<InternacaoResponseDto>> findInternacoesPaginadas(@RequestParam(required = false) String termo, @RequestParam(required = false) Long convenioId, @RequestParam(required = false) TreatmentStage stage, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim, @PageableDefault(size = 10, sort = {"ativo", "id"}, direction = Sort.Direction.DESC) Pageable pageable)
+    {
+        Page<InternacaoResponseDto> pagina = service.findAllInternacoesWithSpecifications(termo, convenioId, stage, dataInicio, dataFim, pageable).map(InternacaoMapper::entityToResponseDto);
+
+        return ResponseEntity.ok(PageResponseDto.from(pagina));
     }
 }

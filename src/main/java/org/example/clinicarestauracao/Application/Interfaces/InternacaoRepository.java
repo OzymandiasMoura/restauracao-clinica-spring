@@ -9,6 +9,7 @@ import org.example.clinicarestauracao.Domain.Entities.Internacao;
 import org.example.clinicarestauracao.Domain.Enums.AltaTypes;
 import org.example.clinicarestauracao.Domain.Enums.TreatmentStage;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,7 +18,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 
-public interface InternacaoRepository extends JpaRepository<Internacao, Long>
+public interface InternacaoRepository extends JpaRepository<Internacao, Long>, JpaSpecificationExecutor<Internacao>
 {
     List<Internacao> findByAcolhido(Acolhido acolhido);
 

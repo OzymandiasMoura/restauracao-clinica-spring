@@ -1053,4 +1053,112 @@ class InternacaoControllerTest
         Mockito.verifyNoInteractions(acolhidoService, convenioService);
     }
 
+    // Testes findInternacoesPaginadas
+
+    @DisplayName("Deve buscar internações paginadas encaminhando os filtros e retornando metadados")
+    @Test
+    void shouldFindInternacoesPaginatedWithFiltersAndPageMetadata()
+    {
+        String termo = "Maria";
+        Long convenioId = 2L;
+        TreatmentStage stage = TreatmentStage.PROXIMO_ALTA;
+        LocalDate dataInicio = LocalDate.of(2026, 1, 1);
+        LocalDate dataFim = LocalDate.of(2026, 12, 31);
+        Pageable pageable = PageRequest.of(1, 2);
+
+        Acolhido primeiroAcolhido = AcolhidoTestBuilder.newAcolhido()
+                .setId(1L)
+                .setNome("Maria Silva")
+                .build();
+        Acolhido segundoAcolhido = AcolhidoTestBuilder.newAcolhido()
+                .setId(2L)
+                .setNome("Maria Souza")
+                .build();
+        Convenio convenio = new ConvenioTestBuilder()
+                .setId(convenioId)
+                .setDescricao("Convênio municipal")
+                .build();
+        Internacao primeira = InternacaoTestBuilder.newInternacao()
+                .setId(10L)
+                .setAcolhido(primeiroAcolhido)
+                .setConvenio(convenio)
+                .setEtapaTratamento(stage)
+                .setDataEntrada(LocalDate.of(2026, 2, 10))
+                .build();
+        Internacao segunda = InternacaoTestBuilder.newInternacao()
+                .setId(11L)
+                .setAcolhido(segundoAcolhido)
+                .setConvenio(convenio)
+                .setEtapaTratamento(stage)
+                .setDataEntrada(LocalDate.of(2026, 8, 20))
+                .build();
+        Page<Internacao> resultado = new PageImpl<>(List.of(primeira, segunda), pageable, 5);
+
+        Mockito.when(service.findAllInternacoesWithSpecifications(
+                termo, convenioId, stage, dataInicio, dataFim, pageable))
+                .thenReturn(resultado);
+
+        ResponseEntity<PageResponseDto<InternacaoResponseDto>> response = controller.findInternacoesPaginadas(
+                termo, convenioId, stage, dataInicio, dataFim, pageable);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+
+        PageResponseDto<InternacaoResponseDto> body = response.getBody();
+
+        assertAll(
+                () -> assertEquals(2, body.content().size()),
+                () -> assertEquals(10L, body.content().get(0).id()),
+                () -> assertEquals(11L, body.content().get(1).id()),
+                () -> assertEquals("Maria Silva", body.content().get(0).acolhido().nome()),
+                () -> assertEquals("Maria Souza", body.content().get(1).acolhido().nome()),
+                () -> assertEquals(1, body.page()),
+                () -> assertEquals(2, body.size()),
+                () -> assertEquals(5, body.totalElements()),
+                () -> assertEquals(3, body.totalPages()),
+                () -> assertFalse(body.first()),
+                () -> assertFalse(body.last())
+        );
+
+        Mockito.verify(service).findAllInternacoesWithSpecifications(
+                termo, convenioId, stage, dataInicio, dataFim, pageable);
+        Mockito.verifyNoMoreInteractions(service);
+        Mockito.verifyNoInteractions(acolhidoService, convenioService);
+    }
+
+    @DisplayName("Deve retornar página vazia quando não houver internações e nenhum filtro for informado")
+    @Test
+    void shouldReturnEmptyPageWithoutFiltersWhenSearchingInternacoes()
+    {
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Internacao> resultado = Page.empty(pageable);
+
+        Mockito.when(service.findAllInternacoesWithSpecifications(
+                null, null, null, null, null, pageable))
+                .thenReturn(resultado);
+
+        ResponseEntity<PageResponseDto<InternacaoResponseDto>> response = controller.findInternacoesPaginadas(
+                null, null, null, null, null, pageable);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+
+        PageResponseDto<InternacaoResponseDto> body = response.getBody();
+
+        assertAll(
+                () -> assertTrue(body.content().isEmpty()),
+                () -> assertEquals(0, body.page()),
+                () -> assertEquals(10, body.size()),
+                () -> assertEquals(0, body.totalElements()),
+                () -> assertEquals(0, body.totalPages()),
+                () -> assertTrue(body.first()),
+                () -> assertTrue(body.last())
+        );
+
+        Mockito.verify(service).findAllInternacoesWithSpecifications(
+                null, null, null, null, null, pageable);
+        Mockito.verifyNoMoreInteractions(service);
+        Mockito.verifyNoInteractions(acolhidoService, convenioService);
+    }
+
 }

@@ -11,6 +11,7 @@ import org.example.clinicarestauracao.Application.Reports.InternacaoMonthlyCount
 import org.example.clinicarestauracao.Application.Reports.InternacaoMonthlyMovement;
 import org.example.clinicarestauracao.Application.Reports.InternacoesAtivasByConvenio;
 import org.example.clinicarestauracao.Application.Reports.TreatmentStageByConvenio;
+import org.example.clinicarestauracao.Application.Specification.InternacaoSpecifications;
 import org.example.clinicarestauracao.Domain.Entities.Acolhido;
 import org.example.clinicarestauracao.Domain.Entities.Convenio;
 import org.example.clinicarestauracao.Domain.Entities.Internacao;
@@ -20,6 +21,7 @@ import org.example.clinicarestauracao.Infrastruct.Database.Audit.DatabaseAuditCo
 import org.example.clinicarestauracao.Domain.Enums.AltaTypes;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -312,7 +314,32 @@ public class InternacaoService
         }
 
         return new ArrayList<>(movimentos.values());
-
     }
 
+    public Page<Internacao> findAllInternacoesWithSpecifications(String termo, Long convenioId, TreatmentStage stage, LocalDate dataInicio, LocalDate dataFim, Pageable pageable)
+    {
+        String termoNormalizado = termo == null || termo.isBlank() ? null : termo.strip();
+        if (dataInicio != null && dataInicio.isBefore(LocalDate.of(1900, 1, 1)))
+        {
+            throw new InternacaoInvalidQueryException("Data de inicio não pode ser anterior a 1900.");
+        }
+        if (dataInicio != null && dataFim != null && dataInicio.isAfter(dataFim))
+        {
+            throw new InternacaoInvalidQueryException("Data de inicio não pode ser posterior a data de fim.");
+        }
+        String cpfTermo = null;
+
+        if (termoNormalizado != null)
+        {
+            String somentedigitos = termoNormalizado.replaceAll("\\D", "");
+            if (!somentedigitos.isEmpty())
+            {
+                cpfTermo = somentedigitos;
+            }
+        }
+
+        Specification<Internacao> filtro = InternacaoSpecifications.porTermo(termoNormalizado, cpfTermo).and(InternacaoSpecifications.byConvenioId(convenioId)).and(InternacaoSpecifications.porEtapa(stage)).and(InternacaoSpecifications.porDataInicio(dataInicio)).and(InternacaoSpecifications.porDataFim(dataFim));
+
+        return repository.findAll(filtro, pageable);
+    }
 }
