@@ -131,6 +131,7 @@ public class ResponsavelService
         responsavelToUpdate.setEmail(responsavel.getEmail());
         responsavelToUpdate.setEndereco(responsavel.getEndereco());
         responsavelToUpdate.setTelefone(responsavel.getTelefone());
+        responsavelToUpdate.setProfissao(responsavel.getProfissao());
 
         return repository.save(responsavelToUpdate);
     }

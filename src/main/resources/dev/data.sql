@@ -36,11 +36,11 @@ VALUES
      'Praça da Liberdade, 20 - Funcionários - Belo Horizonte/MG - CEP: 30140010', '31987654321',
      FALSE, 4, 3, DATE '2021-05-10', DATE '2025-06-30');
 
-INSERT INTO responsaveis (id, nome, email, cpf, telefone, endereco, ativo) VALUES
+INSERT INTO responsaveis (id, nome, email, cpf, telefone, endereco, profissao, ativo) VALUES
     (1, 'Roberto Santos', 'roberto.santos@teste.local', '15350946056', '11955554567',
-     'Rua Vergueiro, 500 - Liberdade - São Paulo/SP - CEP: 01504000', TRUE),
+     'Rua Vergueiro, 500 - Liberdade - São Paulo/SP - CEP: 01504000', 'assistente social', TRUE),
     (2, 'Helena Oliveira', 'helena.oliveira@teste.local', '27438165035', '31955555678',
-     'Rua da Bahia, 1200 - Centro - Belo Horizonte/MG - CEP: 30160011', TRUE);
+     'Rua da Bahia, 1200 - Centro - Belo Horizonte/MG - CEP: 30160011', 'professora', TRUE);
 
 INSERT INTO acolhidos
     (id, data_criacao, nome, email, cpf, morador_rua, endereco, telefone,

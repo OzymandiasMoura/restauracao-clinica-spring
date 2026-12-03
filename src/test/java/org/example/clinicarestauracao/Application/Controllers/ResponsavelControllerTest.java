@@ -253,8 +253,8 @@ class ResponsavelControllerTest
     {
         Endereco endereco = EnderecoTestBuilder.newEndereco().build();
         EnderecoDto enderecoDto = new EnderecoDto(endereco.getLogradouro(), endereco.getNumero(), endereco.getBairro(), endereco.getCidade(), endereco.getEstado(), endereco.getCep(), endereco.getComplemento());
-        ResponsavelCreateRequestDto requestDto = new ResponsavelCreateRequestDto("João da Silva", "16899535009", "joao.silva@email.com", enderecoDto, "11999999999");
-        Responsavel responsavelCriado = ResponsavelTestBuilder.newResponsavel().setId(10L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setEndereco(endereco).setTelefone(requestDto.telefone()).build();
+        ResponsavelCreateRequestDto requestDto = new ResponsavelCreateRequestDto("João da Silva", "16899535009", "joao.silva@email.com", enderecoDto, "11999999999", "Assistente Social");
+        Responsavel responsavelCriado = ResponsavelTestBuilder.newResponsavel().setId(10L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setEndereco(endereco).setTelefone(requestDto.telefone()).setProfissao(requestDto.profissao()).build();
 
         Mockito.when(service.createResponsavel(Mockito.any(Responsavel.class))).thenReturn(responsavelCriado);
 
@@ -273,6 +273,7 @@ class ResponsavelControllerTest
                 () -> assertEquals(responsavelCriado.getEmail(), responseBody.email()),
                 () -> assertEquals(responsavelCriado.getEndereco().getCep(), responseBody.endereco().cep()),
                 () -> assertEquals(responsavelCriado.getTelefone(), responseBody.telefone()),
+                () -> assertEquals("assistente social", responseBody.profissao()),
                 () -> assertTrue(responseBody.ativo()),
                 () -> assertNotNull(responseBody.endereco())
         );
@@ -291,6 +292,7 @@ class ResponsavelControllerTest
                 () -> assertEquals(requestDto.email(), responsavelEnviado.getEmail()),
                 () -> assertEquals(requestDto.endereco().cep(), responsavelEnviado.getEndereco().getCep()),
                 () -> assertEquals(requestDto.telefone(), responsavelEnviado.getTelefone()),
+                () -> assertEquals("assistente social", responsavelEnviado.getProfissao()),
                 () -> assertEquals(enderecoDto.logradouro(), responsavelEnviado.getEndereco().getLogradouro()),
                 () -> assertEquals(enderecoDto.numero(), responsavelEnviado.getEndereco().getNumero()),
                 () -> assertEquals(enderecoDto.bairro(), responsavelEnviado.getEndereco().getBairro()),
@@ -310,8 +312,8 @@ class ResponsavelControllerTest
     {
         Endereco enderecoAtualizado = EnderecoTestBuilder.newEndereco().setLogradouro("Avenida Paulista").setNumero(1000).setBairro("Bela Vista").setCidade("São Paulo").setEstado("SP").setComplemento("Apartamento 10").build();
         EnderecoDto enderecoDto = new EnderecoDto(enderecoAtualizado.getLogradouro(), enderecoAtualizado.getNumero(), enderecoAtualizado.getBairro(), enderecoAtualizado.getCidade(), enderecoAtualizado.getEstado(), enderecoAtualizado.getCep(), enderecoAtualizado.getComplemento());
-        ResponsavelUpdateRequestDto requestDto = new ResponsavelUpdateRequestDto("Maria Atualizada", "52998224725", "maria.atualizada@email.com", enderecoDto, "11988887777");
-        Responsavel responsavelAtualizado = ResponsavelTestBuilder.newResponsavel().setId(1L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setEndereco(enderecoAtualizado).setTelefone(requestDto.telefone()).setAtivo(false).build();
+        ResponsavelUpdateRequestDto requestDto = new ResponsavelUpdateRequestDto("Maria Atualizada", "52998224725", "maria.atualizada@email.com", enderecoDto, "11988887777", "PROFESSORA");
+        Responsavel responsavelAtualizado = ResponsavelTestBuilder.newResponsavel().setId(1L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setEndereco(enderecoAtualizado).setTelefone(requestDto.telefone()).setProfissao(requestDto.profissao()).setAtivo(false).build();
 
         Mockito.when(service.updateResponsavel(Mockito.eq(1L), Mockito.any(Responsavel.class))).thenReturn(responsavelAtualizado);
 
@@ -329,6 +331,7 @@ class ResponsavelControllerTest
                 () -> assertEquals(requestDto.email(), responseBody.email()),
                 () -> assertEquals(requestDto.endereco().cep(), responseBody.endereco().cep()),
                 () -> assertEquals(requestDto.telefone(), responseBody.telefone()),
+                () -> assertEquals("professora", responseBody.profissao()),
                 () -> assertFalse(responseBody.ativo()),
                 () -> assertNotNull(responseBody.endereco())
         );
@@ -347,6 +350,7 @@ class ResponsavelControllerTest
                 () -> assertEquals(requestDto.email(), responsavelEnviado.getEmail()),
                 () -> assertEquals(requestDto.endereco().cep(), responsavelEnviado.getEndereco().getCep()),
                 () -> assertEquals(requestDto.telefone(), responsavelEnviado.getTelefone()),
+                () -> assertEquals("professora", responsavelEnviado.getProfissao()),
                 () -> assertEquals(enderecoDto.logradouro(), responsavelEnviado.getEndereco().getLogradouro()),
                 () -> assertEquals(enderecoDto.numero(), responsavelEnviado.getEndereco().getNumero()),
                 () -> assertEquals(enderecoDto.bairro(), responsavelEnviado.getEndereco().getBairro()),

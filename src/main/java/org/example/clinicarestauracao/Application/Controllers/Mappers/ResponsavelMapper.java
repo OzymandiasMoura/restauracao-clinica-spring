@@ -11,16 +11,16 @@ public final class ResponsavelMapper
 
     public static Responsavel createRequestDtoToEntity(ResponsavelCreateRequestDto dto)
     {
-        return new Responsavel(dto.nome(), dto.email(), dto.cpf(), dto.telefone(), EnderecoMapper.requestDtoToEntity(dto.endereco()));
+        return new Responsavel(dto.nome(), dto.email(), dto.cpf(), dto.telefone(), EnderecoMapper.requestDtoToEntity(dto.endereco()), dto.profissao());
     }
 
     public static Responsavel updateRequestDtoToEntity(ResponsavelUpdateRequestDto dto)
     {
-        return new Responsavel(dto.nome(), dto.email(), dto.cpf(), dto.telefone(), EnderecoMapper.requestDtoToEntity(dto.endereco()));
+        return new Responsavel(dto.nome(), dto.email(), dto.cpf(), dto.telefone(), EnderecoMapper.requestDtoToEntity(dto.endereco()), dto.profissao());
     }
 
     public static ResponsavelResponseDto entityToResponseDto(Responsavel entity)
     {
-        return new ResponsavelResponseDto(entity.getId(), entity.getNome(), entity.getCpf(), entity.getEmail(), EnderecoMapper.entityToResponseDto(entity.getEndereco()), entity.getTelefone(), entity.isAtivo());
+        return new ResponsavelResponseDto(entity.getId(), entity.getNome(), entity.getCpf(), entity.getEmail(), EnderecoMapper.entityToResponseDto(entity.getEndereco()), entity.getTelefone(), entity.getProfissao(), entity.isAtivo());
     }
 }

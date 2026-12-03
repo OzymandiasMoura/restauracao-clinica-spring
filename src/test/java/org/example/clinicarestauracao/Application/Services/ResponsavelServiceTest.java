@@ -339,8 +339,24 @@ class ResponsavelServiceTest
     void shouldUpdateResponsavelSuccessfully()
     {
         Responsavel existente = ResponsavelTestBuilder.newResponsavel().setId(1L).setAtivo(false).build();
-        Responsavel dadosRecebidos = ResponsavelTestBuilder.newResponsavel().setNome("Maria Atualizada").setCpf("52998224725").setEmail("maria.atualizada@email.com").setEndereco(EnderecoTestBuilder.newEndereco().setCep("01310100").build()).setTelefone("1133334444").buildForCreate();
-        Responsavel responsavelSalvo = ResponsavelTestBuilder.newResponsavel().setId(1L).setNome(dadosRecebidos.getNome()).setCpf(dadosRecebidos.getCpf()).setEmail(dadosRecebidos.getEmail()).setEndereco(dadosRecebidos.getEndereco()).setTelefone(dadosRecebidos.getTelefone()).setAtivo(false).build();
+        Responsavel dadosRecebidos = ResponsavelTestBuilder.newResponsavel()
+                .setNome("Maria Atualizada")
+                .setCpf("52998224725")
+                .setEmail("maria.atualizada@email.com")
+                .setEndereco(EnderecoTestBuilder.newEndereco().setCep("01310100").build())
+                .setTelefone("1133334444")
+                .setProfissao("Assistente Social")
+                .buildForCreate();
+        Responsavel responsavelSalvo = ResponsavelTestBuilder.newResponsavel()
+                .setId(1L)
+                .setNome(dadosRecebidos.getNome())
+                .setCpf(dadosRecebidos.getCpf())
+                .setEmail(dadosRecebidos.getEmail())
+                .setEndereco(dadosRecebidos.getEndereco())
+                .setTelefone(dadosRecebidos.getTelefone())
+                .setProfissao(dadosRecebidos.getProfissao())
+                .setAtivo(false)
+                .build();
 
         Mockito.when(repository.findById(1L)).thenReturn(Optional.of(existente));
         Mockito.when(repository.findByCpf(dadosRecebidos.getCpf())).thenReturn(Optional.empty());
@@ -358,7 +374,9 @@ class ResponsavelServiceTest
                 () -> assertEquals(dadosRecebidos.getEmail(), existente.getEmail()),
                 () -> assertEquals(dadosRecebidos.getEndereco().getCep(), existente.getEndereco().getCep()),
                 () -> assertSame(dadosRecebidos.getEndereco(), existente.getEndereco()),
-                () -> assertEquals(dadosRecebidos.getTelefone(), existente.getTelefone())
+                () -> assertEquals(dadosRecebidos.getTelefone(), existente.getTelefone()),
+                () -> assertEquals("assistente social", existente.getProfissao()),
+                () -> assertEquals("assistente social", response.getProfissao())
         );
 
         var inOrder = Mockito.inOrder(repository);

@@ -11,6 +11,7 @@ public class ResponsavelTestBuilder
     private String cpf = "16899535009";
     private String telefone = "11999999999";
     private Endereco endereco = EnderecoTestBuilder.newEndereco().build();
+    private String profissao = "Professor";
     private Boolean ativo = true;
 
     public static ResponsavelTestBuilder newResponsavel()
@@ -54,6 +55,12 @@ public class ResponsavelTestBuilder
         return this;
     }
 
+    public ResponsavelTestBuilder setProfissao(String profissao)
+    {
+        this.profissao = profissao;
+        return this;
+    }
+
     public ResponsavelTestBuilder setAtivo(Boolean ativo)
     {
         this.ativo = ativo;
@@ -62,11 +69,11 @@ public class ResponsavelTestBuilder
 
     public Responsavel build()
     {
-        return new Responsavel(id, nome, email, cpf, telefone, endereco, ativo);
+        return new Responsavel(id, nome, email, cpf, telefone, endereco, profissao, ativo);
     }
 
     public Responsavel buildForCreate()
     {
-        return new Responsavel(nome, email, cpf, telefone, endereco);
+        return new Responsavel(nome, email, cpf, telefone, endereco, profissao);
     }
 }

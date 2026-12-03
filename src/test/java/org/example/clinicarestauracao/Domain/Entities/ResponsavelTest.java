@@ -34,6 +34,7 @@ class ResponsavelTest
                 () -> assertEquals("11999999999", responsavel.getTelefone()),
                 () -> assertSame(endereco, responsavel.getEndereco()),
                 () -> assertEquals("01001000", responsavel.getEndereco().getCep()),
+                () -> assertEquals("professor", responsavel.getProfissao()),
                 () -> assertTrue(responsavel.isAtivo())
         );
     }
@@ -370,6 +371,105 @@ class ResponsavelTest
         assertAll(
                 () -> assertEquals("Endereço do responsável não pode ser nulo.", exception.getMessage()),
                 () -> assertSame(enderecoAtual, responsavel.getEndereco())
+        );
+    }
+
+    // Testes da profissão
+
+    @DisplayName("Deve remover espaços nas extremidades da profissão")
+    @Test
+    void shouldNormalizeResponsavelProfession()
+    {
+        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel()
+                .setProfissao("  ASSISTENTE SOCIAL  ")
+                .buildForCreate();
+
+        assertEquals("assistente social", responsavel.getProfissao());
+    }
+
+    @DisplayName("Deve rejeitar profissão nula ou em branco")
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "   ", "\t", "\n"})
+    void shouldRejectNullOrBlankProfession(String profissao)
+    {
+        ResponsavelWithInvalidInformationException exception = assertThrows(
+                ResponsavelWithInvalidInformationException.class,
+                () -> ResponsavelTestBuilder.newResponsavel()
+                        .setProfissao(profissao)
+                        .buildForCreate());
+
+        assertEquals("Profissão deve ser preenchida.", exception.getMessage());
+    }
+
+    @DisplayName("Deve rejeitar profissão com menos de três caracteres após normalizar")
+    @ParameterizedTest
+    @ValueSource(strings = {"A", "AB", " A ", " AB "})
+    void shouldRejectProfessionShorterThanThreeCharactersAfterNormalization(String profissao)
+    {
+        ResponsavelWithInvalidInformationException exception = assertThrows(
+                ResponsavelWithInvalidInformationException.class,
+                () -> ResponsavelTestBuilder.newResponsavel()
+                        .setProfissao(profissao)
+                        .buildForCreate());
+
+        assertEquals("Profissão deve ter ao menos 3 caracteres.", exception.getMessage());
+    }
+
+    @DisplayName("Deve aceitar profissão com exatamente três caracteres")
+    @Test
+    void shouldAcceptProfessionWithExactlyThreeCharacters()
+    {
+        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel()
+                .setProfissao("ABC")
+                .buildForCreate();
+
+        assertEquals("abc", responsavel.getProfissao());
+    }
+
+    @DisplayName("Deve aceitar profissão com exatamente 250 caracteres")
+    @Test
+    void shouldAcceptProfessionWithExactlyTwoHundredAndFiftyCharacters()
+    {
+        String profissao = "A".repeat(250);
+
+        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel()
+                .setProfissao(profissao)
+                .buildForCreate();
+
+        assertEquals("a".repeat(250), responsavel.getProfissao());
+    }
+
+    @DisplayName("Deve rejeitar profissão com mais de 250 caracteres")
+    @Test
+    void shouldRejectProfessionLongerThanTwoHundredAndFiftyCharacters()
+    {
+        String profissao = "A".repeat(251);
+
+        ResponsavelWithInvalidInformationException exception = assertThrows(
+                ResponsavelWithInvalidInformationException.class,
+                () -> ResponsavelTestBuilder.newResponsavel()
+                        .setProfissao(profissao)
+                        .buildForCreate());
+
+        assertEquals("Profissão deve ter no máximo 250 caracteres.", exception.getMessage());
+    }
+
+    @DisplayName("Deve preservar a profissão atual após uma atualização inválida")
+    @Test
+    void shouldPreserveCurrentProfessionAfterInvalidUpdate()
+    {
+        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel()
+                .setProfissao("Professor")
+                .buildForCreate();
+
+        ResponsavelWithInvalidInformationException exception = assertThrows(
+                ResponsavelWithInvalidInformationException.class,
+                () -> responsavel.setProfissao("AB"));
+
+        assertAll(
+                () -> assertEquals("Profissão deve ter ao menos 3 caracteres.", exception.getMessage()),
+                () -> assertEquals("professor", responsavel.getProfissao())
         );
     }
 

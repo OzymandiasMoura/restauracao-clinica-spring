@@ -12,6 +12,8 @@ import org.example.clinicarestauracao.Domain.ValueObjects.Endereco;
 import org.example.clinicarestauracao.Infrastruct.Database.Converters.EnderecoConverter;
 import org.hibernate.validator.internal.constraintvalidators.hv.br.CPFValidator;
 
+import java.util.Locale;
+
 @Entity
 @Data
 @EqualsAndHashCode(of = "id")
@@ -33,10 +35,12 @@ public class Responsavel
     @Column(nullable = false, length = 1024)
     @Convert(converter = EnderecoConverter.class)
     private Endereco endereco;
+    @Column(nullable = false, length = 250)
+    private String profissao;
     @Column(nullable = false)
     private boolean ativo;
 
-    public Responsavel(Long id, String nome, String email, String cpf, String telefone, Endereco endereco, boolean ativo)
+    public Responsavel(Long id, String nome, String email, String cpf, String telefone, Endereco endereco, String profissao, boolean ativo)
     {
         setId(id);
         setNome(nome);
@@ -44,16 +48,18 @@ public class Responsavel
         setCpf(cpf);
         setTelefone(telefone);
         setEndereco(endereco);
+        setProfissao(profissao);
         setAtivo(ativo);
     }
 
-    public Responsavel(String nome, String email, String cpf, String telefone, Endereco endereco)
+    public Responsavel(String nome, String email, String cpf, String telefone, Endereco endereco, String profissao)
     {
         setNome(nome);
         setEmail(email);
         setCpf(cpf);
         setTelefone(telefone);
         setEndereco(endereco);
+        setProfissao(profissao);
         setAtivo(true);
     }
 
@@ -145,6 +151,26 @@ public class Responsavel
         }
 
         this.endereco = endereco;
+    }
+
+    public void setProfissao(String profissao)
+    {
+        if (profissao == null || profissao.isBlank())
+        {
+            throw new ResponsavelWithInvalidInformationException("Profissão deve ser preenchida.");
+        }
+
+        String formatted = profissao.strip().toLowerCase(Locale.ROOT);
+
+        if (formatted.length() < 3)
+        {
+            throw new ResponsavelWithInvalidInformationException("Profissão deve ter ao menos 3 caracteres.");
+        }
+        if (formatted.length() > 250)
+        {
+            throw new ResponsavelWithInvalidInformationException("Profissão deve ter no máximo 250 caracteres.");
+        }
+        this.profissao = formatted;
     }
 
     private void setAtivo(boolean ativo)
