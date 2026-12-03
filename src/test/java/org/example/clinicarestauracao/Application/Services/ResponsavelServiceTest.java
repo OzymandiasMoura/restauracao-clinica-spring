@@ -6,6 +6,7 @@ import org.example.clinicarestauracao.Application.Exceptions.Responsavel.Respons
 import org.example.clinicarestauracao.Application.Exceptions.Responsavel.ResponsavelWithInvalidInformationException;
 import org.example.clinicarestauracao.Application.Interfaces.AcolhidoRepository;
 import org.example.clinicarestauracao.Application.Interfaces.ResponsavelRepository;
+import org.example.clinicarestauracao.Builders.EnderecoTestBuilder;
 import org.example.clinicarestauracao.Builders.ResponsavelTestBuilder;
 import org.example.clinicarestauracao.Domain.Entities.Responsavel;
 import org.example.clinicarestauracao.Infrastruct.Database.Audit.DatabaseAuditContext;
@@ -338,8 +339,8 @@ class ResponsavelServiceTest
     void shouldUpdateResponsavelSuccessfully()
     {
         Responsavel existente = ResponsavelTestBuilder.newResponsavel().setId(1L).setAtivo(false).build();
-        Responsavel dadosRecebidos = ResponsavelTestBuilder.newResponsavel().setNome("Maria Atualizada").setCpf("52998224725").setEmail("maria.atualizada@email.com").setCep("01310100").setTelefone("1133334444").buildForCreate();
-        Responsavel responsavelSalvo = ResponsavelTestBuilder.newResponsavel().setId(1L).setNome(dadosRecebidos.getNome()).setCpf(dadosRecebidos.getCpf()).setEmail(dadosRecebidos.getEmail()).setCep(dadosRecebidos.getCep()).setEndereco(dadosRecebidos.getEndereco()).setTelefone(dadosRecebidos.getTelefone()).setAtivo(false).build();
+        Responsavel dadosRecebidos = ResponsavelTestBuilder.newResponsavel().setNome("Maria Atualizada").setCpf("52998224725").setEmail("maria.atualizada@email.com").setEndereco(EnderecoTestBuilder.newEndereco().setCep("01310100").build()).setTelefone("1133334444").buildForCreate();
+        Responsavel responsavelSalvo = ResponsavelTestBuilder.newResponsavel().setId(1L).setNome(dadosRecebidos.getNome()).setCpf(dadosRecebidos.getCpf()).setEmail(dadosRecebidos.getEmail()).setEndereco(dadosRecebidos.getEndereco()).setTelefone(dadosRecebidos.getTelefone()).setAtivo(false).build();
 
         Mockito.when(repository.findById(1L)).thenReturn(Optional.of(existente));
         Mockito.when(repository.findByCpf(dadosRecebidos.getCpf())).thenReturn(Optional.empty());
@@ -355,7 +356,7 @@ class ResponsavelServiceTest
                 () -> assertEquals(dadosRecebidos.getNome(), existente.getNome()),
                 () -> assertEquals(dadosRecebidos.getCpf(), existente.getCpf()),
                 () -> assertEquals(dadosRecebidos.getEmail(), existente.getEmail()),
-                () -> assertEquals(dadosRecebidos.getCep(), existente.getCep()),
+                () -> assertEquals(dadosRecebidos.getEndereco().getCep(), existente.getEndereco().getCep()),
                 () -> assertSame(dadosRecebidos.getEndereco(), existente.getEndereco()),
                 () -> assertEquals(dadosRecebidos.getTelefone(), existente.getTelefone())
         );

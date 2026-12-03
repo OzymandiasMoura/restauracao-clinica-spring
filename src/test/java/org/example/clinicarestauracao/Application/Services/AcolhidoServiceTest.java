@@ -350,12 +350,11 @@ class AcolhidoServiceTest
     {
         Responsavel responsavelAtual = ResponsavelTestBuilder.newResponsavel().setId(1L).build();
         Acolhido existingAcolhido = AcolhidoTestBuilder.newAcolhido().setResponsavel(responsavelAtual).build();
-        Endereco updatedEndereco = EnderecoTestBuilder.newEndereco().setLogradouro("Avenida Paulista").setNumero(1000).setBairro("Bela Vista").setCidade("São Paulo").setEstado("SP").setComplemento("Sala 10").build();
+        Endereco updatedEndereco = EnderecoTestBuilder.newEndereco().setLogradouro("Avenida Paulista").setNumero(1000).setBairro("Bela Vista").setCidade("São Paulo").setEstado("SP").setCep("01310100").setComplemento("Sala 10").build();
         Acolhido receivedAcolhido = AcolhidoTestBuilder.newAcolhido()
                 .setNome("Maria Atualizada")
                 .setEmail("maria.atualizada@email.com")
                 .setCpf("11144477735")
-                .setCep("01310100")
                 .setEndereco(updatedEndereco)
                 .setTelefone("1133334444")
                 .setTelefone2("11999999999")
@@ -379,7 +378,7 @@ class AcolhidoServiceTest
         assertEquals("Maria Atualizada", response.getNome());
         assertEquals("maria.atualizada@email.com", response.getEmail());
         assertEquals("11144477735", response.getCpf());
-        assertEquals("01310100", response.getCep());
+        assertEquals("01310100", response.getEndereco().getCep());
         assertSame(updatedEndereco, response.getEndereco());
         assertEquals("1133334444", response.getTelefone());
         assertEquals("11999999999", response.getTelefone2());
@@ -439,7 +438,6 @@ class AcolhidoServiceTest
         Acolhido existingAcolhido = AcolhidoTestBuilder.newAcolhido().build();
         Acolhido receivedAcolhido = AcolhidoTestBuilder.newAcolhido()
                 .setMoradorRua(true)
-                .setCep(null)
                 .setEndereco(null)
                 .setResponsavel(existingAcolhido.getResponsavel())
                 .buildForCreate();
@@ -453,7 +451,7 @@ class AcolhidoServiceTest
 
         assertAll(
                 () -> assertTrue(response.getMoradorRua()),
-                () -> assertNull(response.getCep()),
+                () -> assertNull(response.getEndereco()),
                 () -> assertNull(response.getEndereco())
         );
 

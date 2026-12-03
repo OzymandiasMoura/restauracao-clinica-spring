@@ -17,7 +17,6 @@ public class FuncionarioTestBuilder
     private String email = "pedro@email.com";
     private LocalDate dataNascimento = LocalDate.of(1990, 1, 10);
     private Endereco endereco = EnderecoTestBuilder.newEndereco().build();
-    private String cep = "01001000";
     private String telefone = "11999999999";
     private boolean ativo = true;
     private User user = new User(1L, "pedro", "senha123", UserRoles.USER);
@@ -66,12 +65,6 @@ public class FuncionarioTestBuilder
         return this;
     }
 
-    public FuncionarioTestBuilder setCep(String cep)
-    {
-        this.cep = cep;
-        return this;
-    }
-
     public FuncionarioTestBuilder setTelefone(String telefone)
     {
         this.telefone = telefone;
@@ -110,7 +103,7 @@ public class FuncionarioTestBuilder
 
     public Funcionario build()
     {
-        Funcionario funcionario = new Funcionario(id, nome, cpf, email, dataNascimento, endereco, cep, telefone, ativo, user, cargo, dataAdmissao);
+        Funcionario funcionario = new Funcionario(id, nome, cpf, email, dataNascimento, endereco, telefone, ativo, user, cargo, dataAdmissao);
 
         if (dataDemissao != null)
         {
@@ -122,7 +115,7 @@ public class FuncionarioTestBuilder
 
     public Funcionario buildForCreate()
     {
-        Funcionario funcionario = new Funcionario(nome, cpf, email, dataNascimento, endereco, cep, telefone, user, cargo, dataAdmissao);
+        Funcionario funcionario = new Funcionario(nome, cpf, email, dataNascimento, endereco, telefone, user, cargo, dataAdmissao);
 
         if (dataDemissao != null)
         {
@@ -135,7 +128,7 @@ public class FuncionarioTestBuilder
     public Funcionario buildWithNullUser()
     {
         User validUser = user == null ? new User(1L, "legacy-user", "senha123", UserRoles.USER) : user;
-        Funcionario funcionario = new Funcionario(id, nome, cpf, email, dataNascimento, endereco, cep, telefone, ativo, validUser, cargo, dataAdmissao);
+        Funcionario funcionario = new Funcionario(id, nome, cpf, email, dataNascimento, endereco, telefone, ativo, validUser, cargo, dataAdmissao);
 
         ReflectionTestUtils.setField(funcionario, "user", null);
 
@@ -150,7 +143,7 @@ public class FuncionarioTestBuilder
     public Funcionario buildForCreateWithNullUser()
     {
         User validUser = user == null ? new User("legacy-user", "senha123", UserRoles.USER) : user;
-        Funcionario funcionario = new Funcionario(nome, cpf, email, dataNascimento, endereco, cep, telefone, validUser, cargo, dataAdmissao);
+        Funcionario funcionario = new Funcionario(nome, cpf, email, dataNascimento, endereco, telefone, validUser, cargo, dataAdmissao);
 
         ReflectionTestUtils.setField(funcionario, "user", null);
 
@@ -161,4 +154,5 @@ public class FuncionarioTestBuilder
 
         return funcionario;
     }
+
 }

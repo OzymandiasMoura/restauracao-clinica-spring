@@ -6,7 +6,6 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.example.clinicarestauracao.Application.Exceptions.Acolhido.AcolhidoWithInvalidInformationException;
 import org.example.clinicarestauracao.Domain.Enums.Etnia;
-import org.example.clinicarestauracao.Domain.Validation.CepValidator;
 import org.example.clinicarestauracao.Domain.Validation.CpfValidator;
 import org.example.clinicarestauracao.Domain.Validation.EmailValidator;
 import org.example.clinicarestauracao.Domain.Validation.TelefoneValidator;
@@ -36,8 +35,6 @@ public class Acolhido
     private String cpf;
     @Column(nullable = false)
     private Boolean moradorRua;
-    @Column(nullable = true)
-    private String cep;
     @Convert(converter = EnderecoConverter.class)
     @Column(nullable = true, length = 1024)
     private Endereco endereco;
@@ -62,14 +59,14 @@ public class Acolhido
     @Column(nullable = false)
     private Boolean ativo;
 
-    public Acolhido(Long id, LocalDateTime dataCriacao, String nome, String email, String cpf, Boolean moradorRua, String cep, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco, Boolean ativo)
+    public Acolhido(Long id, LocalDateTime dataCriacao, String nome, String email, String cpf, Boolean moradorRua, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco, Boolean ativo)
     {
         setId(id);
         setDataCriacao(dataCriacao);
         setNome(nome);
         setEmail(email);
         setCpf(cpf);
-        updateHousingStatus(moradorRua, cep, endereco);
+        updateHousingStatus(moradorRua, endereco);
         setTelefone(telefone);
         setTelefone2(telefone2);
         setDataNascimento(dataNascimento);
@@ -81,13 +78,13 @@ public class Acolhido
         setAtivo(ativo);
     }
 
-    public Acolhido(String nome, String email, String cpf, Boolean moradorRua, String cep, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco)
+    public Acolhido(String nome, String email, String cpf, Boolean moradorRua, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco)
     {
         setDataCriacao(LocalDateTime.now());
         setNome(nome);
         setEmail(email);
         setCpf(cpf);
-        updateHousingStatus(moradorRua, cep, endereco);
+        updateHousingStatus(moradorRua, endereco);
         setTelefone(telefone);
         setTelefone2(telefone2);
         setDataNascimento(dataNascimento);
@@ -183,31 +180,6 @@ public class Acolhido
         }
 
         this.moradorRua = moradorRua;
-    }
-
-    private void setCep(String cep)
-    {
-        if(moradorRua == null)
-        {
-            throw new AcolhidoWithInvalidInformationException("Para definir endereço primeiro deve informar se o acolhido está em situação de rua.");
-        }
-        if (cep == null && moradorRua)
-        {
-            this.cep = null;
-            return;
-        }
-        if ((cep == null || cep.isBlank()) && !moradorRua)
-        {
-            throw new AcolhidoWithInvalidInformationException("CEP do acolhido não pode ser nulo ou vazio.");
-        }
-
-        String cepNormalized = CepValidator.normalize(cep);
-        if (!CepValidator.validate(cepNormalized))
-        {
-            throw new AcolhidoWithInvalidInformationException("CEP do acolhido está invalido.");
-        }
-
-        this.cep = cepNormalized;
     }
 
     private void setEndereco(Endereco endereco)
@@ -416,35 +388,28 @@ public class Acolhido
         setAtivo(true);
     }
 
-    public void updateHousingStatus(Boolean moradorRua, String cep, Endereco endereco)
+    public void updateHousingStatus(Boolean moradorRua, Endereco endereco)
     {
         if (moradorRua == null)
         {
             throw new AcolhidoWithInvalidInformationException("Para definir endereço primeiro deve informar se o acolhido está em situação de rua.");
         }
-        if ((moradorRua && cep != null) || (moradorRua && endereco != null))
+        if (moradorRua && endereco != null)
         {
-            throw new AcolhidoWithInvalidInformationException("Não é possível definir CEP e endereço se o acolhido se encontra em situação de rua.");
+            throw new AcolhidoWithInvalidInformationException("Não é possível definir endereço se o acolhido se encontra em situação de rua.");
         }
-        if((!moradorRua && cep == null) || (!moradorRua && endereco == null))
+        if (!moradorRua && endereco == null)
         {
-            throw new AcolhidoWithInvalidInformationException("CEP e endereço não podem ser nulos enquanto o acolhido não se encontra em situação de rua.");
+            throw new AcolhidoWithInvalidInformationException("Endereço com CEP não pode ser nulo enquanto o acolhido não se encontra em situação de rua.");
         }
         if (moradorRua)
         {
             setMoradorRua(true);
-            setCep(null);
             setEndereco(null);
         }
         if (!moradorRua)
         {
-            String cepValidado = CepValidator.normalize(cep);
-            if (!CepValidator.validate(cepValidado))
-            {
-                throw new AcolhidoWithInvalidInformationException("CEP do acolhido está inválido.");
-            }
             setMoradorRua(false);
-            setCep(cepValidado);
             setEndereco(endereco);
         }
     }

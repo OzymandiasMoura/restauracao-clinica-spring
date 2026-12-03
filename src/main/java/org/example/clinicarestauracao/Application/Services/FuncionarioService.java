@@ -125,7 +125,6 @@ public class FuncionarioService
         existed.setCpf(funcionario.getCpf());
         existed.setEmail(funcionario.getEmail());
         existed.setEndereco(funcionario.getEndereco());
-        existed.setCep(funcionario.getCep());
         existed.setTelefone(funcionario.getTelefone());
         existed.setCargo(funcionario.getCargo());
 

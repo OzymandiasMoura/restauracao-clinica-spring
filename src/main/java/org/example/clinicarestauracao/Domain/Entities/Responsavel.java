@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.example.clinicarestauracao.Application.Exceptions.Responsavel.ResponsavelWithInvalidInformationException;
-import org.example.clinicarestauracao.Domain.Validation.CepValidator;
 import org.example.clinicarestauracao.Domain.Validation.CpfValidator;
 import org.example.clinicarestauracao.Domain.Validation.EmailValidator;
 import org.example.clinicarestauracao.Domain.Validation.TelefoneValidator;
@@ -35,11 +34,9 @@ public class Responsavel
     @Convert(converter = EnderecoConverter.class)
     private Endereco endereco;
     @Column(nullable = false)
-    private String cep;
-    @Column(nullable = false)
     private boolean ativo;
 
-    public Responsavel(Long id, String nome, String email, String cpf, String telefone, Endereco endereco, String cep,  boolean ativo)
+    public Responsavel(Long id, String nome, String email, String cpf, String telefone, Endereco endereco, boolean ativo)
     {
         setId(id);
         setNome(nome);
@@ -47,18 +44,16 @@ public class Responsavel
         setCpf(cpf);
         setTelefone(telefone);
         setEndereco(endereco);
-        setCep(cep);
         setAtivo(ativo);
     }
 
-    public Responsavel(String nome, String email, String cpf, String telefone, Endereco endereco, String cep)
+    public Responsavel(String nome, String email, String cpf, String telefone, Endereco endereco)
     {
         setNome(nome);
         setEmail(email);
         setCpf(cpf);
         setTelefone(telefone);
         setEndereco(endereco);
-        setCep(cep);
         setAtivo(true);
     }
 
@@ -150,22 +145,6 @@ public class Responsavel
         }
 
         this.endereco = endereco;
-    }
-
-    public void setCep(String cep)
-    {
-        if (cep == null || cep.isBlank())
-        {
-            throw new ResponsavelWithInvalidInformationException("CEP não pode ser nulo ou vazio.");
-        }
-        String cepNormalized = CepValidator.normalize(cep);
-
-        if(!CepValidator.validate(cepNormalized))
-        {
-            throw new ResponsavelWithInvalidInformationException("CEP inválido.");
-        }
-
-        this.cep = cepNormalized;
     }
 
     private void setAtivo(boolean ativo)

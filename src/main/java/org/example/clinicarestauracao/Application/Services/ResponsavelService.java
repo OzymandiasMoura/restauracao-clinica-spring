@@ -129,7 +129,6 @@ public class ResponsavelService
         responsavelToUpdate.setNome(responsavel.getNome());
         responsavelToUpdate.setCpf(responsavel.getCpf());
         responsavelToUpdate.setEmail(responsavel.getEmail());
-        responsavelToUpdate.setCep(responsavel.getCep());
         responsavelToUpdate.setEndereco(responsavel.getEndereco());
         responsavelToUpdate.setTelefone(responsavel.getTelefone());
 

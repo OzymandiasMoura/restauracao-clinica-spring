@@ -12,7 +12,7 @@ public class EnderecoMapper
             return null;
         }
 
-        return new Endereco(dto.logradouro(), dto.numero(), dto.bairro(), dto.cidade(), dto.estado(), dto.complemento());
+        return new Endereco(dto.logradouro(), dto.numero(), dto.bairro(), dto.cidade(), dto.estado(), dto.cep(), dto.complemento());
     }
 
     public static EnderecoDto entityToResponseDto(Endereco entity)
@@ -22,6 +22,6 @@ public class EnderecoMapper
             return null;
         }
 
-        return new EnderecoDto(entity.getLogradouro(), entity.getNumero(), entity.getBairro(), entity.getCidade(), entity.getEstado(), entity.getComplemento());
+        return new EnderecoDto(entity.getLogradouro(), entity.getNumero(), entity.getBairro(), entity.getCidade(), entity.getEstado(), entity.getCep(), entity.getComplemento());
     }
 }

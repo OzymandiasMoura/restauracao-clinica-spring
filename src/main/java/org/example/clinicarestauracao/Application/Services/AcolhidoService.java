@@ -139,7 +139,7 @@ public class AcolhidoService
         acolhidoToUpdate.setNome(acolhido.getNome());
         acolhidoToUpdate.setEmail(acolhido.getEmail());
         acolhidoToUpdate.setCpf(acolhido.getCpf());
-        acolhidoToUpdate.updateHousingStatus(acolhido.getMoradorRua(), acolhido.getCep(), acolhido.getEndereco());
+        acolhidoToUpdate.updateHousingStatus(acolhido.getMoradorRua(), acolhido.getEndereco());
         acolhidoToUpdate.updateTelefones(acolhido.getTelefone(), acolhido.getTelefone2());
         acolhidoToUpdate.setDataNascimento(acolhido.getDataNascimento());
         acolhidoToUpdate.setEtnia(acolhido.getEtnia());

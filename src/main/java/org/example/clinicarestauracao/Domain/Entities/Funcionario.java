@@ -3,7 +3,6 @@ package org.example.clinicarestauracao.Domain.Entities;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.clinicarestauracao.Application.Exceptions.Funcionario.FuncionarioWithInvalidInformationException;
-import org.example.clinicarestauracao.Domain.Validation.CepValidator;
 import org.example.clinicarestauracao.Domain.Validation.CpfValidator;
 import org.example.clinicarestauracao.Domain.Validation.EmailValidator;
 import org.example.clinicarestauracao.Domain.Validation.TelefoneValidator;
@@ -34,8 +33,6 @@ public class Funcionario
     @Convert(converter = EnderecoConverter.class)
     @Column(nullable = false, length = 1024)
     private Endereco endereco;
-    @Column(nullable = false)
-    private String cep;
     @Column(nullable = false, length = 11)
     private String telefone;
     @Column(nullable = false)
@@ -51,7 +48,7 @@ public class Funcionario
     @Column(nullable = true)
     private LocalDate dataDemissao;
 
-    public Funcionario(Long id, String nome, String cpf, String email, LocalDate dataNascimento, Endereco endereco, String cep, String telefone, boolean ativo, User user, Cargo cargo, LocalDate dataAdmissao)
+    public Funcionario(Long id, String nome, String cpf, String email, LocalDate dataNascimento, Endereco endereco, String telefone, boolean ativo, User user, Cargo cargo, LocalDate dataAdmissao)
     {
         setId(id);
         setNome(nome);
@@ -60,14 +57,13 @@ public class Funcionario
         setDataNascimento(dataNascimento);
         setDataAdmissao(dataAdmissao);
         setEndereco(endereco);
-        setCep(cep);
         setTelefone(telefone);
         setAtivo(ativo);
         setUser(user);
         setCargo(cargo);
     }
 
-    public Funcionario(String nome, String cpf, String email, LocalDate dataNascimento, Endereco endereco, String cep, String telefone, User user, Cargo cargo, LocalDate dataAdmissao)
+    public Funcionario(String nome, String cpf, String email, LocalDate dataNascimento, Endereco endereco, String telefone, User user, Cargo cargo, LocalDate dataAdmissao)
     {
         setNome(nome);
         setCpf(cpf);
@@ -75,7 +71,6 @@ public class Funcionario
         setDataNascimento(dataNascimento);
         setDataAdmissao(dataAdmissao);
         setEndereco(endereco);
-        setCep(cep);
         setTelefone(telefone);
         setAtivo(true);
         setUser(user);
@@ -173,22 +168,6 @@ public class Funcionario
             throw new FuncionarioWithInvalidInformationException("Endereço não pode ser nulo ou vazio.");
         }
         this.endereco = endereco;
-    }
-
-    public void setCep(String cep)
-    {
-        if (cep == null || cep.isBlank())
-        {
-            throw new FuncionarioWithInvalidInformationException("CEP não pode ser nulo ou vazio.");
-        }
-
-        String cepNormalizado = CepValidator.normalize(cep);
-
-        if (!CepValidator.validate(cepNormalizado))
-        {
-            throw new FuncionarioWithInvalidInformationException("CEP é inválido.");
-        }
-        this.cep = cepNormalizado;
     }
 
     public void setTelefone(String telefone)

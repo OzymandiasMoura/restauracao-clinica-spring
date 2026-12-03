@@ -302,10 +302,10 @@ class FuncionarioServiceTest
     @Test
     void shouldRejectUpdateWhenFuncionarioHasNoUser()
     {
-        Endereco endereco = EnderecoTestBuilder.newEndereco().build();
+        Endereco endereco = EnderecoTestBuilder.newEndereco().setCep("01310-100").build();
         Cargo updatedCargo = CargoTestBuilder.newCargo().setId(2L).setNome("Fisioterapeuta").build();
         Funcionario existing = FuncionarioTestBuilder.newFuncionario().setId(1L).setAtivo(false).buildWithNullUser();
-        Funcionario updatedData = FuncionarioTestBuilder.newFuncionario().setNome("Pedro Moura Atualizado").setCpf("12345678909").setEmail("pedro.atualizado@email.com").setDataNascimento(LocalDate.of(1991, 5, 20)).setEndereco(endereco).setCep("01310-100").setCargo(updatedCargo).buildForCreateWithNullUser();
+        Funcionario updatedData = FuncionarioTestBuilder.newFuncionario().setNome("Pedro Moura Atualizado").setCpf("12345678909").setEmail("pedro.atualizado@email.com").setDataNascimento(LocalDate.of(1991, 5, 20)).setEndereco(endereco).setCargo(updatedCargo).buildForCreateWithNullUser();
 
         Mockito.when(repository.findFuncionarioById(1L)).thenReturn(Optional.of(existing));
         FuncionarioWithInvalidInformationException exception = assertThrows(
@@ -324,11 +324,11 @@ class FuncionarioServiceTest
     @Test
     void shouldUpdateFuncionarioWhenUniqueDataBelongsToSameFuncionario()
     {
-        Endereco endereco = EnderecoTestBuilder.newEndereco().build();
+        Endereco endereco = EnderecoTestBuilder.newEndereco().setCep("01310-100").build();
         User user = new User(1L, "pedro", "senha123", UserRoles.USER);
         Cargo updatedCargo = CargoTestBuilder.newCargo().setId(2L).setNome("Fisioterapeuta").build();
         Funcionario existing = FuncionarioTestBuilder.newFuncionario().setId(1L).setAtivo(false).setUser(user).build();
-        Funcionario updatedData = FuncionarioTestBuilder.newFuncionario().setNome("Pedro Moura Atualizado").setCpf(existing.getCpf()).setEmail(existing.getEmail()).setDataNascimento(LocalDate.of(1991, 5, 20)).setEndereco(endereco).setCep("01310-100").setTelefone("(21) 98888-7777").setCargo(updatedCargo).setUser(User.forUsernameUpdate("pedro")).buildForCreate();
+        Funcionario updatedData = FuncionarioTestBuilder.newFuncionario().setNome("Pedro Moura Atualizado").setCpf(existing.getCpf()).setEmail(existing.getEmail()).setDataNascimento(LocalDate.of(1991, 5, 20)).setEndereco(endereco).setTelefone("(21) 98888-7777").setCargo(updatedCargo).setUser(User.forUsernameUpdate("pedro")).buildForCreate();
 
         Mockito.when(repository.findFuncionarioById(1L)).thenReturn(Optional.of(existing));
         Mockito.when(repository.findFuncionarioByCpf(updatedData.getCpf())).thenReturn(Optional.of(existing));
@@ -342,7 +342,7 @@ class FuncionarioServiceTest
         assertEquals(updatedData.getNome(), response.getNome());
         assertEquals(updatedData.getDataNascimento(), response.getDataNascimento());
         assertEquals(updatedData.getEndereco(), response.getEndereco());
-        assertEquals(updatedData.getCep(), response.getCep());
+        assertEquals(updatedData.getEndereco().getCep(), response.getEndereco().getCep());
         assertEquals("21988887777", response.getTelefone());
         assertSame(updatedCargo, response.getCargo());
         assertSame(user, response.getUser());
@@ -430,11 +430,11 @@ class FuncionarioServiceTest
     @Test
     void shouldThrowFuncionarioNotFoundExceptionWhenUpdatingNonexistentFuncionario()
     {
-        Endereco endereco = EnderecoTestBuilder.newEndereco().build();
+        Endereco endereco = EnderecoTestBuilder.newEndereco().setCep("01310-100").build();
         User user = new User(1L, "pedro", "senha123", UserRoles.USER);
         Cargo updatedCargo = CargoTestBuilder.newCargo().setId(2L).setNome("Fisioterapeuta").build();
         Funcionario existing = FuncionarioTestBuilder.newFuncionario().setId(1L).setAtivo(false).setUser(user).build();
-        Funcionario updatedData = FuncionarioTestBuilder.newFuncionario().setNome("Pedro Moura Atualizado").setCpf(existing.getCpf()).setEmail(existing.getEmail()).setDataNascimento(LocalDate.of(1991, 5, 20)).setEndereco(endereco).setCep("01310-100").setCargo(updatedCargo).setUser(user).buildForCreate();
+        Funcionario updatedData = FuncionarioTestBuilder.newFuncionario().setNome("Pedro Moura Atualizado").setCpf(existing.getCpf()).setEmail(existing.getEmail()).setDataNascimento(LocalDate.of(1991, 5, 20)).setEndereco(endereco).setCargo(updatedCargo).setUser(user).buildForCreate();
 
         Mockito.when(repository.findFuncionarioById(1L)).thenReturn(Optional.empty());
 

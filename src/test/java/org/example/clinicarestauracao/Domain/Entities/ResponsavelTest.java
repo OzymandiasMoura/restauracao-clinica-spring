@@ -24,7 +24,7 @@ class ResponsavelTest
     {
         Endereco endereco = EnderecoTestBuilder.newEndereco().build();
 
-        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel().setNome("João da Silva").setEmail("joao.silva@email.com").setCpf("16899535009").setTelefone("11999999999").setEndereco(endereco).setCep("01001000").buildForCreate();
+        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel().setNome("João da Silva").setEmail("joao.silva@email.com").setCpf("16899535009").setTelefone("11999999999").setEndereco(endereco).buildForCreate();
 
         assertAll(
                 () -> assertNull(responsavel.getId()),
@@ -33,7 +33,7 @@ class ResponsavelTest
                 () -> assertEquals("16899535009", responsavel.getCpf()),
                 () -> assertEquals("11999999999", responsavel.getTelefone()),
                 () -> assertSame(endereco, responsavel.getEndereco()),
-                () -> assertEquals("01001000", responsavel.getCep()),
+                () -> assertEquals("01001000", responsavel.getEndereco().getCep()),
                 () -> assertTrue(responsavel.isAtivo())
         );
     }
@@ -370,63 +370,6 @@ class ResponsavelTest
         assertAll(
                 () -> assertEquals("Endereço do responsável não pode ser nulo.", exception.getMessage()),
                 () -> assertSame(enderecoAtual, responsavel.getEndereco())
-        );
-    }
-
-    // Testes do CEP
-
-    @DisplayName("Deve normalizar responsável CEP")
-    @ParameterizedTest
-    @CsvSource({
-            "'01001-000', '01001000'",
-            "'  01001-000  ', '01001000'",
-            "'01001000', '01001000'"
-    })
-    void shouldNormalizeResponsavelCep(String cep, String cepEsperado)
-    {
-        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel().setCep(cep).buildForCreate();
-
-        assertEquals(cepEsperado, responsavel.getCep());
-    }
-
-    @DisplayName("Deve rejeitar CEP nulo ou em branco")
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(strings = {"", " ", "   ", "\t", "\n"})
-    void shouldRejectNullOrBlankCep(String cep)
-    {
-        ResponsavelWithInvalidInformationException exception = assertThrows(ResponsavelWithInvalidInformationException.class, () -> ResponsavelTestBuilder.newResponsavel().setCep(cep).buildForCreate());
-
-        assertEquals("CEP não pode ser nulo ou vazio.", exception.getMessage());
-    }
-
-    @DisplayName("Deve rejeitar CEP inválido")
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "0100100",
-            "010010000",
-            "01001A00",
-            "01001.000",
-            "abcdefgh"
-    })
-    void shouldRejectInvalidCep(String cep)
-    {
-        ResponsavelWithInvalidInformationException exception = assertThrows(ResponsavelWithInvalidInformationException.class, () -> ResponsavelTestBuilder.newResponsavel().setCep(cep).buildForCreate());
-
-        assertEquals("CEP inválido.", exception.getMessage());
-    }
-
-    @DisplayName("Deve preservar atual CEP após uma atualização inválida")
-    @Test
-    void shouldPreserveCurrentCepAfterInvalidUpdate()
-    {
-        Responsavel responsavel = ResponsavelTestBuilder.newResponsavel().setCep("01001000").build();
-
-        ResponsavelWithInvalidInformationException exception = assertThrows(ResponsavelWithInvalidInformationException.class, () -> responsavel.setCep("01001A00"));
-
-        assertAll(
-                () -> assertEquals("CEP inválido.", exception.getMessage()),
-                () -> assertEquals("01001000", responsavel.getCep())
         );
     }
 

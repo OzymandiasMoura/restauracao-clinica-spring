@@ -21,7 +21,7 @@ class EnderecoConverterTest
 
         String resultado = converter.convertToDatabaseColumn(endereco);
 
-        assertEquals("Rua das Flores, 123 - Centro - São Paulo/SP - Apartamento 42", resultado);
+        assertEquals("Rua das Flores, 123 - Centro - São Paulo/SP - CEP: 01001000 - Apartamento 42", resultado);
     }
 
     @DisplayName("Deve retornar nulo para a coluna do banco de dados quando endereço é nulo")
@@ -38,7 +38,7 @@ class EnderecoConverterTest
     void shouldConvertDatabaseColumnToEndereco()
     {
         Endereco resultado = converter.convertToEntityAttribute(
-                "Rua das Flores, 123 - Centro - São Paulo/SP - Apartamento 42"
+                "Rua das Flores, 123 - Centro - São Paulo/SP - CEP: 01001000 - Apartamento 42"
         );
 
         Endereco enderecoEsperado = EnderecoTestBuilder.newEndereco().build();

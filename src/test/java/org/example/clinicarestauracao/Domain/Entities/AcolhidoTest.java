@@ -268,65 +268,6 @@ class AcolhidoTest
     }
 
 
-// Testes para CEP
-
-    @DisplayName("Deve normalizar CEP")
-    @ParameterizedTest
-    @CsvSource({"'01310-100', '01310100'", "'  01310-100  ', '01310100'", "'01310100', '01310100'"})
-    void shouldNormalizeCep(String receivedCep, String expectedCep)
-    {
-        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().setCep(receivedCep).build();
-
-        assertEquals(expectedCep, acolhido.getCep());
-    }
-
-    @DisplayName("Deve rejeitar CEP nulo quando o acolhido não está em situação de rua")
-    @Test
-    void shouldRejectNullCepWhenAcolhidoHasFixedAddress()
-    {
-        AcolhidoWithInvalidInformationException exception = assertThrows(
-                AcolhidoWithInvalidInformationException.class,
-                () -> AcolhidoTestBuilder.newAcolhido().setCep(null).build());
-
-        assertEquals("CEP e endereço não podem ser nulos enquanto o acolhido não se encontra em situação de rua.", exception.getMessage());
-    }
-
-    @DisplayName("Deve rejeitar CEP em branco quando o acolhido não está em situação de rua")
-    @ParameterizedTest
-    @ValueSource(strings = {"", " ", "   "})
-    void shouldRejectBlankCepWhenAcolhidoHasFixedAddress(String cep)
-    {
-        AcolhidoWithInvalidInformationException exception = assertThrows(
-                AcolhidoWithInvalidInformationException.class,
-                () -> AcolhidoTestBuilder.newAcolhido().setCep(cep).build());
-
-        assertEquals("CEP do acolhido está inválido.", exception.getMessage());
-    }
-
-    @DisplayName("Deve rejeitar CEP inválido")
-    @ParameterizedTest
-    @ValueSource(strings = {"1234567", "123456789", "12345-67A", "12345 678", "12345@678"})
-    void shouldRejectInvalidCep(String cep)
-    {
-        AcolhidoWithInvalidInformationException exception = assertThrows(AcolhidoWithInvalidInformationException.class, () -> AcolhidoTestBuilder.newAcolhido().setCep(cep).build());
-
-        assertEquals("CEP do acolhido está inválido.", exception.getMessage());
-    }
-
-    @DisplayName("Deve aceitar CEP nulo para acolhido em situação de rua")
-    @Test
-    void shouldAllowNullCepWhenAcolhidoLivesOnStreet()
-    {
-        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido()
-                .setMoradorRua(true)
-                .setCep(null)
-                .setEndereco(null)
-                .build();
-
-        assertNull(acolhido.getCep());
-        assertTrue(acolhido.getMoradorRua());
-    }
-
     // Testes para endereço
 
     @DisplayName("Deve definir endereço com sucesso")
@@ -346,7 +287,7 @@ class AcolhidoTest
     {
         AcolhidoWithInvalidInformationException exception = assertThrows(AcolhidoWithInvalidInformationException.class, () -> AcolhidoTestBuilder.newAcolhido().setEndereco(null).build());
 
-        assertEquals("CEP e endereço não podem ser nulos enquanto o acolhido não se encontra em situação de rua.", exception.getMessage());
+        assertEquals("Endereço com CEP não pode ser nulo enquanto o acolhido não se encontra em situação de rua.", exception.getMessage());
     }
 
     @DisplayName("Deve aceitar endereço nulo para acolhido em situação de rua")
@@ -355,7 +296,6 @@ class AcolhidoTest
     {
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido()
                 .setMoradorRua(true)
-                .setCep(null)
                 .setEndereco(null)
                 .build();
 
@@ -370,28 +310,26 @@ class AcolhidoTest
     {
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().build();
 
-        acolhido.updateHousingStatus(true, null, null);
+        acolhido.updateHousingStatus(true, null);
 
         assertTrue(acolhido.getMoradorRua());
-        assertNull(acolhido.getCep());
         assertNull(acolhido.getEndereco());
     }
 
-    @DisplayName("Deve atualizar moradia de acolhido com endereço e CEP")
+    @DisplayName("Deve atualizar moradia de acolhido com endereço que contém CEP")
     @Test
     void shouldUpdateHousingStatusForAcolhidoWithAddress()
     {
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido()
                 .setMoradorRua(true)
-                .setCep(null)
                 .setEndereco(null)
                 .build();
-        Endereco endereco = EnderecoTestBuilder.newEndereco().build();
+        Endereco endereco = EnderecoTestBuilder.newEndereco().setCep("01310-100").build();
 
-        acolhido.updateHousingStatus(false, "01310-100", endereco);
+        acolhido.updateHousingStatus(false, endereco);
 
         assertFalse(acolhido.getMoradorRua());
-        assertEquals("01310100", acolhido.getCep());
+        assertEquals("01310100", acolhido.getEndereco().getCep());
         assertEquals(endereco, acolhido.getEndereco());
     }
 
@@ -402,42 +340,40 @@ class AcolhidoTest
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().build();
 
         assertThrows(AcolhidoWithInvalidInformationException.class,
-                () -> acolhido.updateHousingStatus(null, "01310100", EnderecoTestBuilder.newEndereco().build()));
+                () -> acolhido.updateHousingStatus(null, EnderecoTestBuilder.newEndereco().build()));
     }
 
-    @DisplayName("Deve rejeitar CEP ou endereço informados para acolhido em situação de rua")
+    @DisplayName("Deve rejeitar endereço informado para acolhido em situação de rua")
     @Test
     void shouldRejectAddressForAcolhidoLivingOnStreet()
     {
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().build();
 
         assertThrows(AcolhidoWithInvalidInformationException.class,
-                () -> acolhido.updateHousingStatus(true, "01310100", null));
+                () -> acolhido.updateHousingStatus(true, EnderecoTestBuilder.newEndereco().build()));
     }
 
-    @DisplayName("Deve rejeitar CEP ou endereço ausentes quando acolhido não está em situação de rua")
+    @DisplayName("Deve rejeitar endereço ausente quando acolhido não está em situação de rua")
     @Test
     void shouldRejectMissingAddressForAcolhidoNotLivingOnStreet()
     {
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().build();
 
         assertThrows(AcolhidoWithInvalidInformationException.class,
-                () -> acolhido.updateHousingStatus(false, null, EnderecoTestBuilder.newEndereco().build()));
+                () -> acolhido.updateHousingStatus(false, null));
     }
 
-    @DisplayName("Deve preservar a moradia atual quando o novo CEP é inválido")
+    @DisplayName("Deve preservar a moradia atual quando o novo endereço é nulo")
     @Test
-    void shouldPreserveHousingStatusWhenNewCepIsInvalid()
+    void shouldPreserveHousingStatusWhenAddressIsMissing()
     {
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().build();
-        String cepAtual = acolhido.getCep();
         Endereco enderecoAtual = acolhido.getEndereco();
 
         assertThrows(AcolhidoWithInvalidInformationException.class,
-                () -> acolhido.updateHousingStatus(false, "1234567", EnderecoTestBuilder.newEndereco().build()));
+                () -> acolhido.updateHousingStatus(false, null));
 
         assertFalse(acolhido.getMoradorRua());
-        assertEquals(cepAtual, acolhido.getCep());
         assertEquals(enderecoAtual, acolhido.getEndereco());
     }
 

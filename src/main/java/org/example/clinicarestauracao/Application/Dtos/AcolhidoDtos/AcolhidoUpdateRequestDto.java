@@ -5,6 +5,6 @@ import org.example.clinicarestauracao.Domain.Enums.Etnia;
 
 import java.time.LocalDate;
 
-public record AcolhidoUpdateRequestDto(String nome, String cpf, String email, LocalDate dataNascimento, EnderecoDto endereco, String cep, String telefone, Long responsavelId, Boolean moradorRua, String telefone2, Etnia etnia, String genero, String orientacaoSexual, String grauParentesco)
+public record AcolhidoUpdateRequestDto(String nome, String cpf, String email, LocalDate dataNascimento, EnderecoDto endereco, String telefone, Long responsavelId, Boolean moradorRua, String telefone2, Etnia etnia, String genero, String orientacaoSexual, String grauParentesco)
 {
 }

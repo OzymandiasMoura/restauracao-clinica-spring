@@ -223,7 +223,6 @@ class FuncionarioControllerTest
                 "pedro@email.com",
                 LocalDate.of(1990, 1, 10),
                 EnderecoMapper.entityToResponseDto(endereco),
-                "01001000",
                 "11987654321",
                 cargo.getId(),
                 LocalDate.of(2026, 1, 10),
@@ -292,14 +291,13 @@ class FuncionarioControllerTest
                 "pedro.atualizado@email.com",
                 LocalDate.of(1991, 5, 20),
                 EnderecoMapper.entityToResponseDto(endereco),
-                "01310100",
                 "11987654321",
                 cargoAtualizado.getId(),
                 dataAdmissaoRecebida,
                 new FuncionarioUserUpdateDataDto("pedro.atualizado")
         );
 
-        Funcionario updated = FuncionarioTestBuilder.newFuncionario().setId(1L).setNome(dto.nome()).setCpf(dto.cpf()).setEmail(dto.email()).setDataNascimento(dto.dataNascimento()).setEndereco(EnderecoMapper.requestDtoToEntity(dto.endereco())).setCep(dto.cep()).setTelefone(dto.telefone()).setCargo(cargoAtualizado).setUser(usuarioExistente).setDataAdmissao(dataAdmissaoRecebida).setDataDemissao(dataDemissaoExistente).setAtivo(false).build();
+        Funcionario updated = FuncionarioTestBuilder.newFuncionario().setId(1L).setNome(dto.nome()).setCpf(dto.cpf()).setEmail(dto.email()).setDataNascimento(dto.dataNascimento()).setEndereco(EnderecoMapper.requestDtoToEntity(dto.endereco())).setTelefone(dto.telefone()).setCargo(cargoAtualizado).setUser(usuarioExistente).setDataAdmissao(dataAdmissaoRecebida).setDataDemissao(dataDemissaoExistente).setAtivo(false).build();
 
         Mockito.when(cargoService.findCargoById(cargoAtualizado.getId())).thenReturn(cargoAtualizado);
 

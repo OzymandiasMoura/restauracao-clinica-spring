@@ -23,53 +23,51 @@ INSERT INTO convenios (id, descricao, cnpj, max_vagas, ativo, pagamento, cor) VA
     (4, 'Lista de Espera', NULL, 0, TRUE, FALSE, '#F39C12');
 
 INSERT INTO funcionarios
-    (id, nome, cpf, email, data_nascimento, endereco, cep, telefone,
+    (id, nome, cpf, email, data_nascimento, endereco, telefone,
      ativo, user_id, cargo_id, data_admissao, data_demissao)
 VALUES
     (1, 'Ana Silva', '52998224725', 'ana.silva@teste.local', DATE '1985-04-12',
-     'Praça da Sé, 1 - Centro - São Paulo/SP', '01001000', '11987654321',
+     'Praça da Sé, 1 - Centro - São Paulo/SP - CEP: 01001000', '11987654321',
      TRUE, 2, 1, DATE '2020-02-03', NULL),
     (2, 'Bruno Costa', '11144477735', 'bruno.costa@teste.local', DATE '1992-08-20',
-     'Praça Mauá, 10 - Centro - Rio de Janeiro/RJ', '20040002', '21987654321',
+     'Praça Mauá, 10 - Centro - Rio de Janeiro/RJ - CEP: 20040002', '21987654321',
      TRUE, 3, 2, DATE '2023-01-09', NULL),
     (3, 'Carla Souza', '12345678909', 'carla.souza@teste.local', DATE '1988-11-02',
-     'Praça da Liberdade, 20 - Funcionários - Belo Horizonte/MG', '30140010', '31987654321',
+     'Praça da Liberdade, 20 - Funcionários - Belo Horizonte/MG - CEP: 30140010', '31987654321',
      FALSE, 4, 3, DATE '2021-05-10', DATE '2025-06-30');
 
-INSERT INTO responsaveis (id, nome, email, cpf, telefone, endereco, cep, ativo) VALUES
+INSERT INTO responsaveis (id, nome, email, cpf, telefone, endereco, ativo) VALUES
     (1, 'Roberto Santos', 'roberto.santos@teste.local', '15350946056', '11955554567',
-     'Rua Vergueiro, 500 - Liberdade - São Paulo/SP', '01504000', TRUE),
+     'Rua Vergueiro, 500 - Liberdade - São Paulo/SP - CEP: 01504000', TRUE),
     (2, 'Helena Oliveira', 'helena.oliveira@teste.local', '27438165035', '31955555678',
-     'Rua da Bahia, 1200 - Centro - Belo Horizonte/MG', '30160011', TRUE);
+     'Rua da Bahia, 1200 - Centro - Belo Horizonte/MG - CEP: 30160011', TRUE);
 
 INSERT INTO acolhidos
-    (id, data_criacao, nome, email, cpf, morador_rua, cep, endereco, telefone,
+    (id, data_criacao, nome, email, cpf, morador_rua, endereco, telefone,
      telefone2, data_nascimento, etnia, genero, orientacao_sexual, responsavel_id,
      grau_parentesco, ativo)
 VALUES
-    (1, CURRENT_TIMESTAMP, 'Gabriel Santos', 'gabriel.santos@teste.local', '39053344705', FALSE, '01310100',
-     'Avenida Paulista, 1000 - Bela Vista - São Paulo/SP - Apartamento 42',
+    (1, CURRENT_TIMESTAMP, 'Gabriel Santos', 'gabriel.santos@teste.local', '39053344705', FALSE,
+     'Avenida Paulista, 1000 - Bela Vista - São Paulo/SP - CEP: 01310100 - Apartamento 42',
      '11955551234', NULL, DATE '1990-03-15', 'PARDO', 'Masculino', 'Heterossexual', 1, 'Filho', TRUE),
-    (2, CURRENT_TIMESTAMP, 'Juliana Oliveira', 'juliana.oliveira@teste.local', '16899535009', FALSE, '30140071',
-     'Avenida Afonso Pena, 1500 - Centro - Belo Horizonte/MG',
+    (2, CURRENT_TIMESTAMP, 'Juliana Oliveira', 'juliana.oliveira@teste.local', '16899535009', FALSE,
+     'Avenida Afonso Pena, 1500 - Centro - Belo Horizonte/MG - CEP: 30140071',
      '31955552345', NULL, DATE '1987-07-22', 'BRANCO', 'Feminino', 'Heterossexual', 2, 'Filha', TRUE),
-    (3, CURRENT_TIMESTAMP, 'Marcos Pereira', 'marcos.pereira@teste.local', '98765432100', TRUE, NULL,
-     NULL,
-     '21955553456', NULL, DATE '1979-12-03', 'PRETO', 'Masculino', 'Não informado.', 1, 'Filho', FALSE),
-    (4, CURRENT_TIMESTAMP, 'Lucas Almeida', 'lucas.almeida@teste.local', '71460293878', FALSE, '01310100',
-     'Avenida Paulista, 1100 - Bela Vista - São Paulo/SP',
+    (3, CURRENT_TIMESTAMP, 'Marcos Pereira', 'marcos.pereira@teste.local', '98765432100', TRUE,
+     NULL, '21955553456', NULL, DATE '1979-12-03', 'PRETO', 'Masculino', 'Não informado.', 1, 'Filho', FALSE),
+    (4, CURRENT_TIMESTAMP, 'Lucas Almeida', 'lucas.almeida@teste.local', '71460293878', FALSE,
+     'Avenida Paulista, 1100 - Bela Vista - São Paulo/SP - CEP: 01310100',
      '11988881111', NULL, DATE '1991-05-10', 'PARDO', 'Masculino', 'Heterossexual', 1, 'Filho', TRUE),
-    (5, CURRENT_TIMESTAMP, 'Pedro Henrique', 'pedro.henrique@teste.local', '82571304941', FALSE, '30140071',
-     'Avenida Afonso Pena, 1600 - Centro - Belo Horizonte/MG',
+    (5, CURRENT_TIMESTAMP, 'Pedro Henrique', 'pedro.henrique@teste.local', '82571304941', FALSE,
+     'Avenida Afonso Pena, 1600 - Centro - Belo Horizonte/MG - CEP: 30140071',
      '31988882222', NULL, DATE '1989-08-21', 'BRANCO', 'Masculino', 'Heterossexual', 2, 'Filho', TRUE),
-    (6, CURRENT_TIMESTAMP, 'Rafael Martins', 'rafael.martins@teste.local', '93682415033', TRUE, NULL,
-     NULL,
-     '11988883333', NULL, DATE '1985-02-14', 'NAO_INFORMADO', 'Masculino', 'Não informado.', 1, 'Filho', TRUE),
-    (7, CURRENT_TIMESTAMP, 'Felipe Rocha', 'felipe.rocha@teste.local', '14793526160', FALSE, '30160011',
-     'Rua da Bahia, 1300 - Centro - Belo Horizonte/MG',
+    (6, CURRENT_TIMESTAMP, 'Rafael Martins', 'rafael.martins@teste.local', '93682415033', TRUE,
+     NULL, '11988883333', NULL, DATE '1985-02-14', 'NAO_INFORMADO', 'Masculino', 'Não informado.', 1, 'Filho', TRUE),
+    (7, CURRENT_TIMESTAMP, 'Felipe Rocha', 'felipe.rocha@teste.local', '14793526160', FALSE,
+     'Rua da Bahia, 1300 - Centro - Belo Horizonte/MG - CEP: 30160011',
      '31988884444', NULL, DATE '1993-10-07', 'AMARELO', 'Masculino', 'Bissexual', 2, 'Filho', TRUE),
-    (8, CURRENT_TIMESTAMP, 'Acolhido para teste de exclusão', 'acolhido.exclusao@teste.local', '93541134780', FALSE, '01310100',
-     'Avenida Paulista, 1200 - Bela Vista - São Paulo/SP',
+    (8, CURRENT_TIMESTAMP, 'Acolhido para teste de exclusão', 'acolhido.exclusao@teste.local', '93541134780', FALSE,
+     'Avenida Paulista, 1200 - Bela Vista - São Paulo/SP - CEP: 01310100',
      '11977778888', NULL, DATE '1995-06-12', 'NAO_INFORMADO', 'Não informado.', 'Não informado.', 1, 'Parente', TRUE);
 
 INSERT INTO medicamento (id, nome, preco, quantidade_estoque, quantidade_minima) VALUES

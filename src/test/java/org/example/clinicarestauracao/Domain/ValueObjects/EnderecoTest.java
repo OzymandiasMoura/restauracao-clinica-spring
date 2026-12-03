@@ -6,6 +6,7 @@ import org.example.clinicarestauracao.Application.Exceptions.Endereco.EnderecoWi
 import org.example.clinicarestauracao.Builders.EnderecoTestBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -395,6 +396,45 @@ class EnderecoTest
         assertEquals(estado.strip().toUpperCase(), endereco.getEstado());
     }
 
+    //Testes setCep
+
+    @DisplayName("Deve normalizar CEP para oito dígitos")
+    @ParameterizedTest
+    @CsvSource({"'01001-000', '01001000'", "' 01001-000 ', '01001000'", "'01001000', '01001000'"})
+    void shouldNormalizeCep(String cep, String cepEsperado)
+    {
+        Endereco endereco = EnderecoTestBuilder.newEndereco().setCep(cep).build();
+
+        assertEquals(cepEsperado, endereco.getCep());
+    }
+
+    @DisplayName("Deve rejeitar CEP nulo ou em branco")
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "   "})
+    void shouldRejectNullOrBlankCep(String cep)
+    {
+        EnderecoWithInvalidInformationException exception = assertThrows(
+                EnderecoWithInvalidInformationException.class,
+                () -> EnderecoTestBuilder.newEndereco().setCep(cep).build()
+        );
+
+        assertEquals("CEP não pode ser nulo ou vazio.", exception.getMessage());
+    }
+
+    @DisplayName("Deve rejeitar CEP inválido")
+    @ParameterizedTest
+    @ValueSource(strings = {"0100100", "010010000", "01001A00", "01001.000", "abcdefgh"})
+    void shouldRejectInvalidCep(String cep)
+    {
+        EnderecoWithInvalidInformationException exception = assertThrows(
+                EnderecoWithInvalidInformationException.class,
+                () -> EnderecoTestBuilder.newEndereco().setCep(cep).build()
+        );
+
+        assertEquals("CEP inválido.", exception.getMessage());
+    }
+
     //Testes setComplemento
 
     @DisplayName("Deve definir complemento com sucesso")
@@ -505,7 +545,7 @@ class EnderecoTest
 
         String resultado = endereco.toDatabaseString();
 
-        assertEquals("Rua das Flores, 123 - Centro - São Paulo/SP - Apartamento 42", resultado);
+        assertEquals("Rua das Flores, 123 - Centro - São Paulo/SP - CEP: 01001000 - Apartamento 42", resultado);
     }
 
     @DisplayName("Deve converter endereço para banco de dados texto sem complemento")
@@ -516,7 +556,7 @@ class EnderecoTest
 
         String resultado = endereco.toDatabaseString();
 
-        assertEquals("Rua das Flores, 123 - Centro - São Paulo/SP", resultado);
+        assertEquals("Rua das Flores, 123 - Centro - São Paulo/SP - CEP: 01001000", resultado);
     }
 
     @DisplayName("Deve remover reservado caracteres antes convertendo endereço para banco de dados texto")
@@ -529,12 +569,13 @@ class EnderecoTest
                 "Centro-/Sul",
                 "São-/Paulo",
                 "S/P-",
+                "01001-000",
                 "Apartamento-/-42"
         );
 
         String resultado = endereco.toDatabaseString();
 
-        assertEquals("Ruadas Flores, 123 - CentroSul - SãoPaulo/SP - Apartamento42", resultado);
+        assertEquals("Ruadas Flores, 123 - CentroSul - SãoPaulo/SP - CEP: 01001000 - Apartamento42", resultado);
     }
 
     //Testes fromDatabaseString
@@ -543,7 +584,7 @@ class EnderecoTest
     @Test
     void shouldCreateEnderecoFromDatabaseStringWithComplemento()
     {
-        Endereco endereco = Endereco.fromDatabaseString("Rua das Flores, 123 - Centro - São Paulo/SP - Apartamento 42");
+        Endereco endereco = Endereco.fromDatabaseString("Rua das Flores, 123 - Centro - São Paulo/SP - CEP: 01001000 - Apartamento 42");
 
         assertAll(
                 () -> assertEquals("Rua das Flores", endereco.getLogradouro()),
@@ -551,6 +592,7 @@ class EnderecoTest
                 () -> assertEquals("Centro", endereco.getBairro()),
                 () -> assertEquals("São Paulo", endereco.getCidade()),
                 () -> assertEquals("SP", endereco.getEstado()),
+                () -> assertEquals("01001000", endereco.getCep()),
                 () -> assertEquals("Apartamento 42", endereco.getComplemento())
         );
     }
@@ -559,7 +601,7 @@ class EnderecoTest
     @Test
     void shouldCreateEnderecoFromDatabaseStringWithoutComplemento()
     {
-        Endereco endereco = Endereco.fromDatabaseString("Rua das Flores, 123 - Centro - São Paulo/SP");
+        Endereco endereco = Endereco.fromDatabaseString("Rua das Flores, 123 - Centro - São Paulo/SP - CEP: 01001000");
 
         assertAll(
                 () -> assertEquals("Rua das Flores", endereco.getLogradouro()),
@@ -567,6 +609,7 @@ class EnderecoTest
                 () -> assertEquals("Centro", endereco.getBairro()),
                 () -> assertEquals("São Paulo", endereco.getCidade()),
                 () -> assertEquals("SP", endereco.getEstado()),
+                () -> assertEquals("01001000", endereco.getCep()),
                 () -> assertNull(endereco.getComplemento())
         );
     }
@@ -592,6 +635,8 @@ class EnderecoTest
             "Rua das Flores, abc - Centro - São Paulo/SP",
             "Rua das Flores, 123 - São Paulo/SP",
             "Rua das Flores, 123 - Centro - São Paulo",
+            "Rua das Flores, 123 - Centro - São Paulo/SP",
+            "Rua das Flores, 123 - Centro - São Paulo/SP - Apartamento 42",
             "Rua das Flores, 123 - Centro - São Paulo/SP - "
     })
     void shouldRejectDatabaseStringWithInvalidFormat(String endereco)

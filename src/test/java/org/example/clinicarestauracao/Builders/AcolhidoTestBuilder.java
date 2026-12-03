@@ -15,7 +15,6 @@ public class AcolhidoTestBuilder
     private String email = "maria@email.com";
     private String cpf = "52998224725";
     private Boolean moradorRua = false;
-    private String cep = "01001000";
     private Endereco endereco = EnderecoTestBuilder.newEndereco().build();
     private String telefone = "11999999999";
     private String telefone2;
@@ -60,12 +59,6 @@ public class AcolhidoTestBuilder
     public AcolhidoTestBuilder setMoradorRua(Boolean moradorRua)
     {
         this.moradorRua = moradorRua;
-        return this;
-    }
-
-    public AcolhidoTestBuilder setCep(String cep)
-    {
-        this.cep = cep;
         return this;
     }
 
@@ -137,12 +130,12 @@ public class AcolhidoTestBuilder
 
     public Acolhido build()
     {
-        return new Acolhido(id, dataCriacao, nome, email, cpf, moradorRua, cep, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco, ativo);
+        return new Acolhido(id, dataCriacao, nome, email, cpf, moradorRua, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco, ativo);
     }
 
     public Acolhido buildForCreate()
     {
-        return new Acolhido(nome, email, cpf, moradorRua, cep, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco);
+        return new Acolhido(nome, email, cpf, moradorRua, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco);
     }
 
 }

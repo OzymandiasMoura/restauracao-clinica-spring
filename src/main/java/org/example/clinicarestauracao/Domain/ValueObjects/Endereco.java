@@ -2,6 +2,7 @@ package org.example.clinicarestauracao.Domain.ValueObjects;
 
 import lombok.Data;
 import org.example.clinicarestauracao.Application.Exceptions.Endereco.EnderecoWithInvalidInformationException;
+import org.example.clinicarestauracao.Domain.Validation.CepValidator;
 
 @Data
 public class Endereco
@@ -13,26 +14,35 @@ public class Endereco
     String bairro;
     String cidade;
     String estado;
+    String cep;
     String complemento;
 
-    public Endereco(String logradouro, Integer numero, String bairro, String cidade, String estado)
+    public Endereco(String logradouro, Integer numero, String bairro, String cidade, String estado,
+                    String cep, String complemento)
     {
         setLogradouro(logradouro);
         setNumero(numero);
         setBairro(bairro);
         setCidade(cidade);
         setEstado(estado);
-        setComplemento("");
+        setCep(cep);
+        setComplemento(complemento);
     }
 
-    public Endereco(String logradouro, Integer numero, String bairro, String cidade, String estado,  String complemento)
+    public void setCep(String cep)
     {
-        setLogradouro(logradouro);
-        setNumero(numero);
-        setBairro(bairro);
-        setCidade(cidade);
-        setEstado(estado);
-        setComplemento(complemento);
+        if (cep == null || cep.isBlank())
+        {
+            throw new EnderecoWithInvalidInformationException("CEP não pode ser nulo ou vazio.");
+        }
+
+        String cepNormalizado = CepValidator.normalize(cep);
+        if (!CepValidator.validate(cepNormalizado))
+        {
+            throw new EnderecoWithInvalidInformationException("CEP inválido.");
+        }
+
+        this.cep = cepNormalizado;
     }
 
     public void setLogradouro(String logradouro)
@@ -180,6 +190,8 @@ public class Endereco
     {
         String enderecoFormatado = "%s, %d - %s - %s/%s".formatted(logradouro, numero, bairro, cidade, estado);
 
+        enderecoFormatado += " - CEP: " + cep;
+
         if (complemento != null)
         {
             enderecoFormatado += " - " + complemento;
@@ -204,7 +216,7 @@ public class Endereco
 
         String[] segmentos = enderecoFormatado.split(" - ", -1);
 
-        if (segmentos.length < 3 || segmentos.length > 4)
+        if (segmentos.length < 4 || segmentos.length > 5)
         {
             throw new EnderecoWithInvalidInformationException(INVALID_DATABASE_FORMAT_MESSAGE);
         }
@@ -214,7 +226,7 @@ public class Endereco
 
         if (separadorNumero <= 0 || separadorNumero == segmentos[0].length() - 2 ||
                 separadorEstado <= 0 || separadorEstado == segmentos[2].length() - 1 ||
-                segmentos[1].isBlank() || (segmentos.length == 4 && segmentos[3].isBlank()))
+                segmentos[1].isBlank())
         {
             throw new EnderecoWithInvalidInformationException(INVALID_DATABASE_FORMAT_MESSAGE);
         }
@@ -229,14 +241,40 @@ public class Endereco
         {
             int numeroConvertido = Integer.parseInt(numero);
 
-            if (segmentos.length == 4)
+            String cep = null;
+            String complemento = null;
+            for (int i = 3; i < segmentos.length; i++)
             {
-                return new Endereco(logradouro, numeroConvertido, bairro, cidade, estado, segmentos[3]);
+                if (segmentos[i].startsWith("CEP: "))
+                {
+                    if (cep != null || segmentos[i].substring(5).isBlank())
+                    {
+                        throw new EnderecoWithInvalidInformationException(INVALID_DATABASE_FORMAT_MESSAGE);
+                    }
+                    cep = segmentos[i].substring(5);
+                }
+                else if (!segmentos[i].isBlank() && complemento == null)
+                {
+                    complemento = segmentos[i];
+                }
+                else
+                {
+                    throw new EnderecoWithInvalidInformationException(INVALID_DATABASE_FORMAT_MESSAGE);
+                }
             }
 
-            return new Endereco(logradouro, numeroConvertido, bairro, cidade, estado);
+            if (cep == null)
+            {
+                throw new EnderecoWithInvalidInformationException(INVALID_DATABASE_FORMAT_MESSAGE);
+            }
+
+            return new Endereco(logradouro, numeroConvertido, bairro, cidade, estado, cep, complemento);
         }
         catch (NumberFormatException exception)
+        {
+            throw new EnderecoWithInvalidInformationException(INVALID_DATABASE_FORMAT_MESSAGE);
+        }
+        catch (EnderecoWithInvalidInformationException exception)
         {
             throw new EnderecoWithInvalidInformationException(INVALID_DATABASE_FORMAT_MESSAGE);
         }

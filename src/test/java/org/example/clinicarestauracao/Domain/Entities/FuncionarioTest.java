@@ -249,7 +249,10 @@ class FuncionarioTest
 
         Funcionario funcionario = FuncionarioTestBuilder.newFuncionario().setEndereco(endereco).build();
 
-        assertEquals(endereco, funcionario.getEndereco());
+        assertAll(
+                () -> assertEquals(endereco, funcionario.getEndereco()),
+                () -> assertEquals("01001000", funcionario.getEndereco().getCep())
+        );
     }
 
     @DisplayName("Deve rejeitar endereço nulo")
@@ -259,49 +262,6 @@ class FuncionarioTest
         FuncionarioWithInvalidInformationException exception = assertThrows(FuncionarioWithInvalidInformationException.class, () -> FuncionarioTestBuilder.newFuncionario().setEndereco(null).build());
 
         assertEquals("Endereço não pode ser nulo ou vazio.", exception.getMessage());
-    }
-
-    //Testes para CEP
-
-    @DisplayName("Deve normalizar CEP")
-    @ParameterizedTest
-    @CsvSource({
-            "'12345678', '12345678'",
-            "'12345-678', '12345678'",
-            "'  12345-678  ', '12345678'"
-    })
-    void shouldNormalizeCep(String cep, String cepEsperado)
-    {
-        Funcionario funcionario = FuncionarioTestBuilder.newFuncionario().setCep(cep).build();
-
-        assertEquals(cepEsperado, funcionario.getCep());
-    }
-
-    @DisplayName("Deve rejeitar CEP nulo ou em branco")
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" ", "   "})
-    void shouldRejectNullOrBlankCep(String cep)
-    {
-        FuncionarioWithInvalidInformationException ex = assertThrows(FuncionarioWithInvalidInformationException.class, () -> FuncionarioTestBuilder.newFuncionario().setCep(cep).build());
-
-        assertEquals("CEP não pode ser nulo ou vazio.", ex.getMessage());
-    }
-
-    @DisplayName("Deve rejeitar CEP inválido")
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "1234567",
-            "123456789",
-            "12345-67A",
-            "12345 678",
-            "12345@678"
-    })
-    void shouldRejectInvalidCep(String cep)
-    {
-        FuncionarioWithInvalidInformationException ex = assertThrows(FuncionarioWithInvalidInformationException.class, () -> FuncionarioTestBuilder.newFuncionario().setCep(cep).build());
-
-        assertEquals("CEP é inválido.", ex.getMessage());
     }
 
     //Testes para User

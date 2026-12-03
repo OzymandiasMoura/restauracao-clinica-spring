@@ -9,6 +9,7 @@ public class EnderecoTestBuilder
     private String bairro = "Centro";
     private String cidade = "São Paulo";
     private String estado = "SP";
+    private String cep = "01001000";
     private String complemento = "Apartamento 42";
 
     public static EnderecoTestBuilder newEndereco()
@@ -52,14 +53,20 @@ public class EnderecoTestBuilder
         return this;
     }
 
+    public EnderecoTestBuilder setCep(String cep)
+    {
+        this.cep = cep;
+        return this;
+    }
+
     public Endereco build()
     {
-        return new Endereco(logradouro, numero, bairro, cidade, estado, complemento);
+        return new Endereco(logradouro, numero, bairro, cidade, estado, cep, complemento);
     }
 
     public Endereco buildWithoutComplemento()
     {
-        return new Endereco(logradouro, numero, bairro, cidade, estado);
+        return new Endereco(logradouro, numero, bairro, cidade, estado, cep, null);
     }
 
 }
