@@ -331,10 +331,10 @@ public class InternacaoService
 
         if (termoNormalizado != null)
         {
-            String somentedigitos = termoNormalizado.replaceAll("\\D", "");
-            if (!somentedigitos.isEmpty())
+            String somenteDigitos = termoNormalizado.replaceAll("\\D", "");
+            if (!somenteDigitos.isEmpty())
             {
-                cpfTermo = somentedigitos;
+                cpfTermo = somenteDigitos;
             }
         }
 

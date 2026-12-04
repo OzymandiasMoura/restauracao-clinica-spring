@@ -19,6 +19,7 @@ import org.example.clinicarestauracao.Domain.Entities.Acolhido;
 import org.example.clinicarestauracao.Domain.Entities.Convenio;
 import org.example.clinicarestauracao.Domain.Entities.Internacao;
 import org.example.clinicarestauracao.Domain.Enums.AltaTypes;
+import org.example.clinicarestauracao.Domain.Enums.ArrivalType;
 import org.example.clinicarestauracao.Domain.Enums.TreatmentStage;
 import org.example.clinicarestauracao.Infrastruct.Database.Audit.DatabaseAuditContext;
 import org.junit.jupiter.api.Test;
@@ -276,7 +277,12 @@ class InternacaoServiceTest
     {
         Acolhido acolhidoRecebido = AcolhidoTestBuilder.newAcolhido().setId(1L).build();
         Convenio convenioRecebido = new ConvenioTestBuilder().setId(1L).build();
-        Internacao internacao = InternacaoTestBuilder.newInternacao().setAcolhido(acolhidoRecebido).setConvenio(convenioRecebido).buildForCreate();
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setAcolhido(acolhidoRecebido)
+                .setConvenio(convenioRecebido)
+                .setArrivalType(ArrivalType.ABORDAGEM)
+                .setEncaminhadoPor("Unidade Básica de Saúde")
+                .buildForCreate();
         Acolhido acolhidoPersistido = AcolhidoTestBuilder.newAcolhido().setId(1L).build();
         Convenio convenioPersistido = new ConvenioTestBuilder().setId(1L).build();
         Internacao internacaoSalva = InternacaoTestBuilder.newInternacao().setId(1L).setAcolhido(acolhidoPersistido).setConvenio(convenioPersistido).build();
@@ -290,7 +296,11 @@ class InternacaoServiceTest
 
         Internacao response = service.createInternacao(internacao);
 
-        assertSame(internacaoSalva, response);
+        assertAll(
+                () -> assertSame(internacaoSalva, response),
+                () -> assertEquals(ArrivalType.ABORDAGEM, internacao.getArrival()),
+                () -> assertEquals("Unidade Básica de Saúde", internacao.getEncaminhadoPor())
+        );
 
         Mockito.verify(convenioService).findConvenioById(1L);
         Mockito.verify(acolhidoService).findAcolhidoById(1L);
@@ -452,7 +462,7 @@ class InternacaoServiceTest
 
     // Testes update
 
-    @DisplayName("Deve atualizar internação com sucesso e preservar a data imutável")
+    @DisplayName("Deve atualizar internação com sucesso e preservar os dados imutáveis")
     @Test
     void shouldUpdateInternacaoSuccessfullyAndPreserveImmutableData()
     {
@@ -461,7 +471,16 @@ class InternacaoServiceTest
         LocalDate dataEntradaPersistida = LocalDate.of(2026, 1, 10);
         LocalDate novaDataSaidaPrevista = LocalDate.of(2026, 12, 10);
         BigDecimal novoValorMensalidade = new BigDecimal("1500.50");
-        Internacao internacaoPersistida = InternacaoTestBuilder.newInternacao().setId(1L).setAcolhido(acolhidoPersistido).setConvenio(convenioPersistido).setDataEntrada(dataEntradaPersistida).setEtapaTratamento(TreatmentStage.EM_TRATAMENTO).setValorMensalidade(new BigDecimal("1200.00")).build();
+        Internacao internacaoPersistida = InternacaoTestBuilder.newInternacao()
+                .setId(1L)
+                .setAcolhido(acolhidoPersistido)
+                .setConvenio(convenioPersistido)
+                .setDataEntrada(dataEntradaPersistida)
+                .setEtapaTratamento(TreatmentStage.EM_TRATAMENTO)
+                .setValorMensalidade(new BigDecimal("1200.00"))
+                .setArrivalType(ArrivalType.FAMILIA)
+                .setEncaminhadoPor("CRAS Centro")
+                .build();
 
         Mockito.when(repository.findById(1L)).thenReturn(Optional.of(internacaoPersistida));
         Mockito.when(repository.save(Mockito.same(internacaoPersistida))).thenReturn(internacaoPersistida);
@@ -476,6 +495,8 @@ class InternacaoServiceTest
                 () -> assertSame(acolhidoPersistido, response.getAcolhido()),
                 () -> assertSame(convenioPersistido, response.getConvenio()),
                 () -> assertEquals(dataEntradaPersistida, response.getDataEntrada()),
+                () -> assertEquals(ArrivalType.FAMILIA, response.getArrival()),
+                () -> assertEquals("CRAS Centro", response.getEncaminhadoPor()),
                 () -> assertNull(response.getDataSaida()),
                 () -> assertNull(response.getAlta()),
                 () -> assertTrue(response.getAtivo())

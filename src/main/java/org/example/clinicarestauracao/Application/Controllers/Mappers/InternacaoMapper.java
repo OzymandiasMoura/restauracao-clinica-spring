@@ -20,15 +20,15 @@ public final class InternacaoMapper
     {
         if (dto.valorMensalidade() == null)
         {
-            return new Internacao(acolhido, convenio, dto.dataEntrada());
+            return new Internacao(acolhido, convenio, dto.dataEntrada(), dto.arrivalType(), dto.encaminhadoPor());
         }
 
-        return new Internacao(acolhido, convenio, dto.dataEntrada(), dto.valorMensalidade());
+        return new Internacao(acolhido, convenio, dto.dataEntrada(), dto.valorMensalidade(), dto.arrivalType(), dto.encaminhadoPor());
     }
 
     public static InternacaoResponseDto entityToResponseDto(Internacao entity)
     {
-        return new InternacaoResponseDto(entity.getId(), AcolhidoMapper.entityToResponseDto(entity.getAcolhido()), ConvenioMapper.entityToResponseDto(entity.getConvenio()), entity.getDataEntrada(), entity.getDataSaidaPrevista(), entity.getDataSaida(), entity.getEtapaTratamento(), entity.getValorMensalidade(), entity.getAtivo(), entity.getAlta());
+        return new InternacaoResponseDto(entity.getId(), AcolhidoMapper.entityToResponseDto(entity.getAcolhido()), ConvenioMapper.entityToResponseDto(entity.getConvenio()), entity.getDataEntrada(), entity.getDataSaidaPrevista(), entity.getDataSaida(), entity.getEtapaTratamento(), entity.getValorMensalidade(), entity.getArrival(), entity.getEncaminhadoPor(), entity.getAtivo(), entity.getAlta());
     }
 
     public static InternacoesAtivasByConvenioDto reportToResponseDto(InternacoesAtivasByConvenio report)

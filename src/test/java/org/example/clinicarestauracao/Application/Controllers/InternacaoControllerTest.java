@@ -16,6 +16,7 @@ import org.example.clinicarestauracao.Domain.Entities.Acolhido;
 import org.example.clinicarestauracao.Domain.Entities.Convenio;
 import org.example.clinicarestauracao.Domain.Entities.Internacao;
 import org.example.clinicarestauracao.Domain.Enums.AltaTypes;
+import org.example.clinicarestauracao.Domain.Enums.ArrivalType;
 import org.example.clinicarestauracao.Domain.Enums.TreatmentStage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -318,8 +319,8 @@ class InternacaoControllerTest
         BigDecimal valorMensalidade = new BigDecimal("1500.50");
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().setId(acolhidoId).build();
         Convenio convenio = new ConvenioTestBuilder().setId(convenioId).setPagamento(true).build();
-        InternacaoCreateRequestDto request = new InternacaoCreateRequestDto(acolhidoId, convenioId, dataEntrada, valorMensalidade);
-        Internacao created = InternacaoTestBuilder.newInternacao().setId(10L).setAcolhido(acolhido).setConvenio(convenio).setDataEntrada(dataEntrada).setDataSaidaPrevista(dataEntrada.plusMonths(9)).setEtapaTratamento(TreatmentStage.EM_TRATAMENTO).setValorMensalidade(valorMensalidade).build();
+        InternacaoCreateRequestDto request = new InternacaoCreateRequestDto(acolhidoId, convenioId, dataEntrada, valorMensalidade, ArrivalType.ABORDAGEM, "Hospital Municipal");
+        Internacao created = InternacaoTestBuilder.newInternacao().setId(10L).setAcolhido(acolhido).setConvenio(convenio).setDataEntrada(dataEntrada).setDataSaidaPrevista(dataEntrada.plusMonths(9)).setEtapaTratamento(TreatmentStage.EM_TRATAMENTO).setValorMensalidade(valorMensalidade).setArrivalType(request.arrivalType()).setEncaminhadoPor(request.encaminhadoPor()).build();
 
         Mockito.when(acolhidoService.findAcolhidoById(acolhidoId)).thenReturn(acolhido);
         Mockito.when(convenioService.findConvenioById(convenioId)).thenReturn(convenio);
@@ -341,6 +342,8 @@ class InternacaoControllerTest
                 () -> assertEquals(dataEntrada.plusMonths(9), responseBody.dataSaidaPrevista()),
                 () -> assertEquals(TreatmentStage.EM_TRATAMENTO, responseBody.etapaTratamento()),
                 () -> assertEquals(valorMensalidade, responseBody.valorMensalidade()),
+                () -> assertEquals(ArrivalType.ABORDAGEM, responseBody.arrivalType()),
+                () -> assertEquals("Hospital Municipal", responseBody.encaminhadoPor()),
                 () -> assertTrue(responseBody.ativo()),
                 () -> assertNull(responseBody.dataSaida()),
                 () -> assertNull(responseBody.alta())
@@ -362,6 +365,8 @@ class InternacaoControllerTest
                 () -> assertEquals(dataEntrada.plusMonths(9), enviadaAoService.getDataSaidaPrevista()),
                 () -> assertEquals(TreatmentStage.EM_TRATAMENTO, enviadaAoService.getEtapaTratamento()),
                 () -> assertEquals(valorMensalidade, enviadaAoService.getValorMensalidade()),
+                () -> assertEquals(ArrivalType.ABORDAGEM, enviadaAoService.getArrival()),
+                () -> assertEquals("Hospital Municipal", enviadaAoService.getEncaminhadoPor()),
                 () -> assertTrue(enviadaAoService.getAtivo()),
                 () -> assertNull(enviadaAoService.getDataSaida()),
                 () -> assertNull(enviadaAoService.getAlta())
@@ -379,9 +384,9 @@ class InternacaoControllerTest
         LocalDate dataEntrada = LocalDate.of(2026, 1, 10);
         Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().setId(acolhidoId).build();
         Convenio convenio = new ConvenioTestBuilder().setId(convenioId).setPagamento(false).build();
-        InternacaoCreateRequestDto request = new InternacaoCreateRequestDto(acolhidoId, convenioId, dataEntrada, null);
+        InternacaoCreateRequestDto request = new InternacaoCreateRequestDto(acolhidoId, convenioId, dataEntrada, null, ArrivalType.FAMILIA, "CRAS Centro");
 
-        Internacao created = InternacaoTestBuilder.newInternacao().setId(11L).setAcolhido(acolhido).setConvenio(convenio).setDataEntrada(dataEntrada).setDataSaidaPrevista(dataEntrada.plusMonths(9)).setEtapaTratamento(TreatmentStage.EM_TRATAMENTO).setValorMensalidade(new BigDecimal("0.00")).build();
+        Internacao created = InternacaoTestBuilder.newInternacao().setId(11L).setAcolhido(acolhido).setConvenio(convenio).setDataEntrada(dataEntrada).setDataSaidaPrevista(dataEntrada.plusMonths(9)).setEtapaTratamento(TreatmentStage.EM_TRATAMENTO).setValorMensalidade(new BigDecimal("0.00")).setArrivalType(request.arrivalType()).setEncaminhadoPor(request.encaminhadoPor()).build();
 
         Mockito.when(acolhidoService.findAcolhidoById(acolhidoId)).thenReturn(acolhido);
         Mockito.when(convenioService.findConvenioById(convenioId)).thenReturn(convenio);
@@ -392,7 +397,11 @@ class InternacaoControllerTest
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(URI.create("http://localhost:8080/internacoes/11"), response.getHeaders().getLocation());
         assertNotNull(response.getBody());
-        assertEquals(new BigDecimal("0.00"), response.getBody().valorMensalidade());
+        assertAll(
+                () -> assertEquals(new BigDecimal("0.00"), response.getBody().valorMensalidade()),
+                () -> assertEquals(ArrivalType.FAMILIA, response.getBody().arrivalType()),
+                () -> assertEquals("CRAS Centro", response.getBody().encaminhadoPor())
+        );
 
         ArgumentCaptor<Internacao> captor = ArgumentCaptor.forClass(Internacao.class);
 
@@ -407,6 +416,8 @@ class InternacaoControllerTest
                 () -> assertSame(acolhido, enviadaAoService.getAcolhido()),
                 () -> assertSame(convenio, enviadaAoService.getConvenio()),
                 () -> assertEquals(new BigDecimal("0.00"), enviadaAoService.getValorMensalidade()),
+                () -> assertEquals(ArrivalType.FAMILIA, enviadaAoService.getArrival()),
+                () -> assertEquals("CRAS Centro", enviadaAoService.getEncaminhadoPor()),
                 () -> assertTrue(enviadaAoService.getAtivo()),
                 () -> assertNull(enviadaAoService.getDataSaida()),
                 () -> assertNull(enviadaAoService.getAlta())

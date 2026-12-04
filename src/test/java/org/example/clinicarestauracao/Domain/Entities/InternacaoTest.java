@@ -7,6 +7,7 @@ import org.example.clinicarestauracao.Builders.AcolhidoTestBuilder;
 import org.example.clinicarestauracao.Builders.ConvenioTestBuilder;
 import org.example.clinicarestauracao.Builders.InternacaoTestBuilder;
 import org.example.clinicarestauracao.Domain.Enums.AltaTypes;
+import org.example.clinicarestauracao.Domain.Enums.ArrivalType;
 import org.example.clinicarestauracao.Domain.Enums.TreatmentStage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,8 +32,17 @@ class InternacaoTest
         LocalDate dataEntrada = LocalDate.of(2026, 1, 10);
         LocalDate dataSaidaPrevista = dataEntrada.plusMonths(9);
         BigDecimal valorMensalidade = new BigDecimal("1200.00");
+        String encaminhadoPor = "Unidade Básica de Saúde";
 
-        Internacao internacao = InternacaoTestBuilder.newInternacao().setAcolhido(acolhido).setConvenio(convenio).setDataEntrada(dataEntrada).setDataSaidaPrevista(dataSaidaPrevista).setValorMensalidade(valorMensalidade).buildForCreate();
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setAcolhido(acolhido)
+                .setConvenio(convenio)
+                .setDataEntrada(dataEntrada)
+                .setDataSaidaPrevista(dataSaidaPrevista)
+                .setValorMensalidade(valorMensalidade)
+                .setArrivalType(ArrivalType.ABORDAGEM)
+                .setEncaminhadoPor(encaminhadoPor)
+                .buildForCreate();
 
         assertAll(
                 () -> assertNull(internacao.getId()),
@@ -42,6 +52,8 @@ class InternacaoTest
                 () -> assertEquals(dataSaidaPrevista, internacao.getDataSaidaPrevista()),
                 () -> assertEquals(TreatmentStage.EM_TRATAMENTO, internacao.getEtapaTratamento()),
                 () -> assertEquals(valorMensalidade, internacao.getValorMensalidade()),
+                () -> assertEquals(ArrivalType.ABORDAGEM, internacao.getArrival()),
+                () -> assertEquals(encaminhadoPor, internacao.getEncaminhadoPor()),
                 () -> assertTrue(internacao.getAtivo()),
                 () -> assertNull(internacao.getDataSaida()),
                 () -> assertNull(internacao.getAlta())
@@ -69,8 +81,22 @@ class InternacaoTest
         LocalDate dataSaidaPrevista = LocalDate.of(2026, 10, 10);
         LocalDate dataSaida = LocalDate.of(2026, 8, 10);
         BigDecimal valorMensalidade = new BigDecimal("1200.00");
+        String encaminhadoPor = "Hospital Municipal";
 
-        Internacao internacao = InternacaoTestBuilder.newInternacao().setId(10L).setAcolhido(acolhido).setConvenio(convenio).setDataEntrada(dataEntrada).setDataSaidaPrevista(dataSaidaPrevista).setDataSaida(dataSaida).setEtapaTratamento(TreatmentStage.ALTA_CONCEDIDA).setValorMensalidade(valorMensalidade).setAtivo(false).setAlta(AltaTypes.CONCLUSAO).build();
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setId(10L)
+                .setAcolhido(acolhido)
+                .setConvenio(convenio)
+                .setDataEntrada(dataEntrada)
+                .setDataSaidaPrevista(dataSaidaPrevista)
+                .setDataSaida(dataSaida)
+                .setEtapaTratamento(TreatmentStage.ALTA_CONCEDIDA)
+                .setValorMensalidade(valorMensalidade)
+                .setArrivalType(ArrivalType.RESGATE)
+                .setEncaminhadoPor(encaminhadoPor)
+                .setAtivo(false)
+                .setAlta(AltaTypes.CONCLUSAO)
+                .build();
 
         assertAll(
                 () -> assertEquals(10L, internacao.getId()),
@@ -81,6 +107,8 @@ class InternacaoTest
                 () -> assertEquals(dataSaida, internacao.getDataSaida()),
                 () -> assertEquals(TreatmentStage.ALTA_CONCEDIDA, internacao.getEtapaTratamento()),
                 () -> assertEquals(valorMensalidade, internacao.getValorMensalidade()),
+                () -> assertEquals(ArrivalType.RESGATE, internacao.getArrival()),
+                () -> assertEquals(encaminhadoPor, internacao.getEncaminhadoPor()),
                 () -> assertFalse(internacao.getAtivo()),
                 () -> assertEquals(AltaTypes.CONCLUSAO, internacao.getAlta())
         );
@@ -663,9 +691,17 @@ class InternacaoTest
     {
         Convenio convenio = new ConvenioTestBuilder().setPagamento(false).build();
 
-        Internacao internacao = InternacaoTestBuilder.newInternacao().setConvenio(convenio).buildForCreateWithoutPayment();
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setConvenio(convenio)
+                .setArrivalType(ArrivalType.FAMILIA)
+                .setEncaminhadoPor("Centro de Referência Social")
+                .buildForCreateWithoutPayment();
 
-        assertEquals(new BigDecimal("0.00"), internacao.getValorMensalidade());
+        assertAll(
+                () -> assertEquals(new BigDecimal("0.00"), internacao.getValorMensalidade()),
+                () -> assertEquals(ArrivalType.FAMILIA, internacao.getArrival()),
+                () -> assertEquals("Centro de Referência Social", internacao.getEncaminhadoPor())
+        );
     }
 
     @DisplayName("Deve aceitar valor que arredonda para zero para gratuito convênio")
@@ -749,6 +785,113 @@ class InternacaoTest
         );
     }
 
+    // Testes do tipo de chegada
+
+    @DisplayName("Deve rejeitar tipo de chegada nulo e preservar o tipo atual")
+    @Test
+    void shouldRejectNullArrivalTypeAndPreserveCurrentValue()
+    {
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setArrivalType(ArrivalType.ABORDAGEM)
+                .buildForCreate();
+
+        InternacaoWithInvalidInformationException exception = assertThrows(
+                InternacaoWithInvalidInformationException.class,
+                () -> internacao.setArrivalType(null));
+
+        assertAll(
+                () -> assertEquals("Tipo de chegada não pode ser nulo.", exception.getMessage()),
+                () -> assertEquals(ArrivalType.ABORDAGEM, internacao.getArrival())
+        );
+    }
+
+    // Testes de encaminhadoPor
+
+    @DisplayName("Deve aceitar encaminhado por com várias palavras e remover espaços externos")
+    @Test
+    void shouldAcceptForwardedByWithMultipleWordsAndStripOuterWhitespace()
+    {
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setEncaminhadoPor("  Unidade Básica de Saúde  ")
+                .buildForCreate();
+
+        assertEquals("Unidade Básica de Saúde", internacao.getEncaminhadoPor());
+    }
+
+    @DisplayName("Deve rejeitar encaminhado por nulo ou em branco")
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "   ", "\t", "\n"})
+    void shouldRejectNullOrBlankForwardedBy(String encaminhadoPor)
+    {
+        InternacaoWithInvalidInformationException exception = assertThrows(
+                InternacaoWithInvalidInformationException.class,
+                () -> InternacaoTestBuilder.newInternacao()
+                        .setEncaminhadoPor(encaminhadoPor)
+                        .buildForCreate());
+
+        assertEquals("Deve ser informado de onde veio o encaminhamento.", exception.getMessage());
+    }
+
+    @DisplayName("Deve rejeitar encaminhado por com menos de três caracteres após normalização")
+    @ParameterizedTest
+    @ValueSource(strings = {"A", "AB", " A ", " AB "})
+    void shouldRejectForwardedByShorterThanThreeCharactersAfterNormalization(String encaminhadoPor)
+    {
+        InternacaoWithInvalidInformationException exception = assertThrows(
+                InternacaoWithInvalidInformationException.class,
+                () -> InternacaoTestBuilder.newInternacao()
+                        .setEncaminhadoPor(encaminhadoPor)
+                        .buildForCreate());
+
+        assertEquals("Encaminhado por deve ter ao menos 3 caracteres.", exception.getMessage());
+    }
+
+    @DisplayName("Deve aceitar encaminhado por com exatamente 250 caracteres")
+    @Test
+    void shouldAcceptForwardedByWithExactlyTwoHundredAndFiftyCharacters()
+    {
+        String encaminhadoPor = "A".repeat(250);
+
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setEncaminhadoPor(encaminhadoPor)
+                .buildForCreate();
+
+        assertEquals(encaminhadoPor, internacao.getEncaminhadoPor());
+    }
+
+    @DisplayName("Deve rejeitar encaminhado por com mais de 250 caracteres")
+    @Test
+    void shouldRejectForwardedByLongerThanTwoHundredAndFiftyCharacters()
+    {
+        String encaminhadoPor = "A".repeat(251);
+
+        InternacaoWithInvalidInformationException exception = assertThrows(
+                InternacaoWithInvalidInformationException.class,
+                () -> InternacaoTestBuilder.newInternacao()
+                        .setEncaminhadoPor(encaminhadoPor)
+                        .buildForCreate());
+
+        assertEquals("Encaminhado por deve ter no máximo 250 caracteres.", exception.getMessage());
+    }
+
+    @DisplayName("Deve preservar encaminhado por atual após atualização inválida")
+    @Test
+    void shouldPreserveCurrentForwardedByAfterInvalidUpdate()
+    {
+        Internacao internacao = InternacaoTestBuilder.newInternacao()
+                .setEncaminhadoPor("CRAS Centro")
+                .buildForCreate();
+
+        InternacaoWithInvalidInformationException exception = assertThrows(
+                InternacaoWithInvalidInformationException.class,
+                () -> internacao.setEncaminhadoPor("AB"));
+
+        assertAll(
+                () -> assertEquals("Encaminhado por deve ter ao menos 3 caracteres.", exception.getMessage()),
+                () -> assertEquals("CRAS Centro", internacao.getEncaminhadoPor())
+        );
+    }
 
     // Testes updateTreatmentStage
 

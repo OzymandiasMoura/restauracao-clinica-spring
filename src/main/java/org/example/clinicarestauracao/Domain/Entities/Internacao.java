@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.example.clinicarestauracao.Application.Exceptions.Internacao.InternacaoWithInvalidInformationException;
 import org.example.clinicarestauracao.Domain.Enums.AltaTypes;
+import org.example.clinicarestauracao.Domain.Enums.ArrivalType;
 import org.example.clinicarestauracao.Domain.Enums.TreatmentStage;
 
 import java.math.BigDecimal;
@@ -38,13 +39,18 @@ public class Internacao
     private TreatmentStage etapaTratamento;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal valorMensalidade;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ArrivalType arrival;
+    @Column(nullable = false)
+    private String encaminhadoPor;
     @Column(nullable = false)
     private Boolean ativo;
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)
     private AltaTypes alta;
 
-    public Internacao(Long id, Acolhido acolhido, Convenio convenio, LocalDate dataEntrada, LocalDate dataSaidaPrevista, LocalDate dataSaida, TreatmentStage etapaTratamento, BigDecimal valorMensalidade, Boolean ativo, AltaTypes alta)
+    public Internacao(Long id, Acolhido acolhido, Convenio convenio, LocalDate dataEntrada, LocalDate dataSaidaPrevista, LocalDate dataSaida, TreatmentStage etapaTratamento, BigDecimal valorMensalidade, ArrivalType type, String encaminhadoPor, Boolean ativo, AltaTypes alta)
     {
         setId(id);
         setAcolhido(acolhido);
@@ -54,11 +60,13 @@ public class Internacao
         setDataSaida(dataSaida);
         setEtapaTratamento(etapaTratamento);
         setValorMensalidade(valorMensalidade);
+        setArrivalType(type);
+        setEncaminhadoPor(encaminhadoPor);
         setAtivo(ativo);
         setAlta(alta);
     }
 
-    public Internacao(Acolhido acolhido, Convenio convenio, LocalDate dataEntrada, BigDecimal valorMensalidade)
+    public Internacao(Acolhido acolhido, Convenio convenio, LocalDate dataEntrada, BigDecimal valorMensalidade, ArrivalType type, String encaminhadoPor)
     {
         setAcolhido(acolhido);
         validarAcolhidoParaNovaInternacao(acolhido);
@@ -68,10 +76,12 @@ public class Internacao
         setDataSaidaPrevista(dataEntrada.plusMonths(9));
         setEtapaTratamento(TreatmentStage.EM_TRATAMENTO);
         setValorMensalidade(valorMensalidade);
+        setArrivalType(type);
+        setEncaminhadoPor(encaminhadoPor);
         setAtivo(true);
     }
 
-    public Internacao(Acolhido acolhido, Convenio convenio, LocalDate dataEntrada)
+    public Internacao(Acolhido acolhido, Convenio convenio, LocalDate dataEntrada, ArrivalType type, String encaminhadoPor)
     {
         setAcolhido(acolhido);
         validarAcolhidoParaNovaInternacao(acolhido);
@@ -85,6 +95,8 @@ public class Internacao
             throw new InternacaoWithInvalidInformationException("Convênio exige valor de mensalidade.");
         }
         setValorMensalidade(new BigDecimal("0.00"));
+        setArrivalType(type);
+        setEncaminhadoPor(encaminhadoPor);
         setAtivo(true);
     }
 
@@ -217,6 +229,37 @@ public class Internacao
         }
 
         this.valorMensalidade = valorArredondado;
+    }
+
+    public void setArrivalType(ArrivalType type)
+    {
+        if (type == null)
+        {
+            throw new InternacaoWithInvalidInformationException("Tipo de chegada não pode ser nulo.");
+        }
+
+        this.arrival = type;
+    }
+
+    public void setEncaminhadoPor(String encaminhadoPor)
+    {
+        if (encaminhadoPor ==  null || encaminhadoPor.isBlank())
+        {
+            throw new InternacaoWithInvalidInformationException("Deve ser informado de onde veio o encaminhamento.");
+        }
+
+        String formatted = encaminhadoPor.strip();
+
+        if (formatted.length() < 3)
+        {
+            throw new InternacaoWithInvalidInformationException("Encaminhado por deve ter ao menos 3 caracteres.");
+        }
+        if (formatted.length() > 250)
+        {
+            throw new InternacaoWithInvalidInformationException("Encaminhado por deve ter no máximo 250 caracteres.");
+        }
+
+        this.encaminhadoPor = formatted;
     }
 
     private void setAlta(AltaTypes altaTypes)

@@ -4,6 +4,7 @@ import org.example.clinicarestauracao.Domain.Entities.Acolhido;
 import org.example.clinicarestauracao.Domain.Entities.Convenio;
 import org.example.clinicarestauracao.Domain.Entities.Internacao;
 import org.example.clinicarestauracao.Domain.Enums.AltaTypes;
+import org.example.clinicarestauracao.Domain.Enums.ArrivalType;
 import org.example.clinicarestauracao.Domain.Enums.TreatmentStage;
 
 import java.math.BigDecimal;
@@ -19,6 +20,8 @@ public class InternacaoTestBuilder
     private LocalDate dataSaida;
     private TreatmentStage etapaTratamento = TreatmentStage.EM_TRATAMENTO;
     private BigDecimal valorMensalidade = new BigDecimal("1200.00");
+    private ArrivalType arrivalType = ArrivalType.RESGATE;
+    private String encaminhadoPor = "CRAS Centro";
     private Boolean ativo = true;
     private AltaTypes alta = null;
 
@@ -75,6 +78,18 @@ public class InternacaoTestBuilder
         return this;
     }
 
+    public InternacaoTestBuilder setArrivalType(ArrivalType arrivalType)
+    {
+        this.arrivalType = arrivalType;
+        return this;
+    }
+
+    public InternacaoTestBuilder setEncaminhadoPor(String encaminhadoPor)
+    {
+        this.encaminhadoPor = encaminhadoPor;
+        return this;
+    }
+
     public InternacaoTestBuilder setAtivo(Boolean ativo)
     {
         this.ativo = ativo;
@@ -89,16 +104,16 @@ public class InternacaoTestBuilder
 
     public Internacao build()
     {
-        return new Internacao(id, acolhido, convenio, dataEntrada, dataSaidaPrevista, dataSaida, etapaTratamento, valorMensalidade, ativo, alta);
+        return new Internacao(id, acolhido, convenio, dataEntrada, dataSaidaPrevista, dataSaida, etapaTratamento, valorMensalidade, arrivalType, encaminhadoPor, ativo, alta);
     }
 
     public Internacao buildForCreate()
     {
-        return new Internacao(acolhido, convenio, dataEntrada, valorMensalidade);
+        return new Internacao(acolhido, convenio, dataEntrada, valorMensalidade, arrivalType, encaminhadoPor);
     }
 
     public Internacao buildForCreateWithoutPayment()
     {
-        return new Internacao(acolhido, convenio, dataEntrada);
+        return new Internacao(acolhido, convenio, dataEntrada, arrivalType, encaminhadoPor);
     }
 }
