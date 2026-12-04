@@ -12,6 +12,7 @@ import org.example.clinicarestauracao.Builders.EnderecoTestBuilder;
 import org.example.clinicarestauracao.Builders.ResponsavelTestBuilder;
 import org.example.clinicarestauracao.Domain.Entities.Acolhido;
 import org.example.clinicarestauracao.Domain.Entities.Responsavel;
+import org.example.clinicarestauracao.Domain.Enums.EducationLevel;
 import org.example.clinicarestauracao.Domain.Enums.Etnia;
 import org.example.clinicarestauracao.Domain.ValueObjects.Endereco;
 import org.example.clinicarestauracao.Infrastruct.Database.Audit.DatabaseAuditContext;
@@ -364,6 +365,9 @@ class AcolhidoServiceTest
                 .setOrientacaoSexual("Bissexual")
                 .setResponsavel(responsavelAtual)
                 .setGrauParentesco("Neta")
+                .setNomeMae("Ana Souza")
+                .setProfissao("médica")
+                .setEducationLevel(EducationLevel.ENSINO_SUPERIOR_COMPLETO)
                 .buildForCreate();
 
         Mockito.when(repository.findById(1L)).thenReturn(Optional.of(existingAcolhido));
@@ -387,6 +391,9 @@ class AcolhidoServiceTest
         assertEquals("Feminino", response.getGenero());
         assertEquals("Bissexual", response.getOrientacaoSexual());
         assertEquals("Neta", response.getGrauParentesco());
+        assertEquals("Ana Souza", response.getNomeMae());
+        assertEquals("médica", response.getProfissao());
+        assertEquals(EducationLevel.ENSINO_SUPERIOR_COMPLETO, response.getEducationLevel());
         assertSame(responsavelAtual, response.getResponsavel());
         assertTrue(response.getAtivo());
 

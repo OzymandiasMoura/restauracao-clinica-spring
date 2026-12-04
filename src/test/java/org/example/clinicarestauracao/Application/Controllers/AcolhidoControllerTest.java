@@ -13,6 +13,7 @@ import org.example.clinicarestauracao.Builders.EnderecoTestBuilder;
 import org.example.clinicarestauracao.Builders.ResponsavelTestBuilder;
 import org.example.clinicarestauracao.Domain.Entities.Acolhido;
 import org.example.clinicarestauracao.Domain.Entities.Responsavel;
+import org.example.clinicarestauracao.Domain.Enums.EducationLevel;
 import org.example.clinicarestauracao.Domain.Enums.Etnia;
 import org.example.clinicarestauracao.Domain.ValueObjects.Endereco;
 import org.junit.jupiter.api.AfterEach;
@@ -264,9 +265,9 @@ class AcolhidoControllerTest
         EnderecoDto enderecoDto = new EnderecoDto(endereco.getLogradouro(), endereco.getNumero(), endereco.getBairro(), endereco.getCidade(), endereco.getEstado(), endereco.getCep(), endereco.getComplemento());
         LocalDate dataNascimento = LocalDate.of(1999, 9, 9);
         Responsavel responsavel = ResponsavelTestBuilder.newResponsavel().setId(5L).build();
-        AcolhidoCreateRequestDto requestDto = new AcolhidoCreateRequestDto("Maria Silva", "52998224725", "maria@email.com", dataNascimento, enderecoDto, "11999999999", responsavel.getId(), false, "1133334444", Etnia.PARDO, "Feminino", "Bissexual", "Filha");
+        AcolhidoCreateRequestDto requestDto = new AcolhidoCreateRequestDto("Maria Silva", "52998224725", "maria@email.com", dataNascimento, enderecoDto, "11999999999", responsavel.getId(), false, "1133334444", Etnia.PARDO, "Feminino", "Bissexual", "Filha", "Ana Silva", "professora", EducationLevel.ENSINO_MEDIO_COMPLETO);
 
-        Acolhido acolhidoCriado = AcolhidoTestBuilder.newAcolhido().setId(10L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setDataNascimento(requestDto.dataNascimento()).setMoradorRua(requestDto.moradorRua()).setEndereco(endereco).setTelefone(requestDto.telefone()).setTelefone2(requestDto.telefone2()).setEtnia(requestDto.etnia()).setGenero(requestDto.genero()).setOrientacaoSexual(requestDto.orientacaoSexual()).setGrauParentesco(requestDto.grauParentesco()).setResponsavel(responsavel).build();
+        Acolhido acolhidoCriado = AcolhidoTestBuilder.newAcolhido().setId(10L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setDataNascimento(requestDto.dataNascimento()).setMoradorRua(requestDto.moradorRua()).setEndereco(endereco).setTelefone(requestDto.telefone()).setTelefone2(requestDto.telefone2()).setEtnia(requestDto.etnia()).setGenero(requestDto.genero()).setOrientacaoSexual(requestDto.orientacaoSexual()).setGrauParentesco(requestDto.grauParentesco()).setNomeMae(requestDto.nomeMae()).setProfissao(requestDto.profissao()).setEducationLevel(requestDto.educationLevel()).setResponsavel(responsavel).build();
 
         Mockito.when(responsavelService.findResponsavelById(requestDto.responsavelId())).thenReturn(responsavel);
         Mockito.when(service.createAcolhido(Mockito.any(Acolhido.class))).thenReturn(acolhidoCriado);
@@ -293,6 +294,9 @@ class AcolhidoControllerTest
         assertEquals(acolhidoCriado.getGenero(), responseBody.genero());
         assertEquals(acolhidoCriado.getOrientacaoSexual(), responseBody.orientacaoSexual());
         assertEquals(acolhidoCriado.getGrauParentesco(), responseBody.grauParentesco());
+        assertEquals(acolhidoCriado.getNomeMae(), responseBody.nomeMae());
+        assertEquals(acolhidoCriado.getProfissao(), responseBody.profissao());
+        assertEquals(acolhidoCriado.getEducationLevel(), responseBody.educationLevel());
         assertTrue(responseBody.ativo());
         assertNotNull(responseBody.endereco());
         assertNotNull(responseBody.responsavel());
@@ -317,6 +321,9 @@ class AcolhidoControllerTest
         assertEquals(requestDto.genero(), acolhidoEnviado.getGenero());
         assertEquals(requestDto.orientacaoSexual(), acolhidoEnviado.getOrientacaoSexual());
         assertEquals(requestDto.grauParentesco(), acolhidoEnviado.getGrauParentesco());
+        assertEquals(requestDto.nomeMae(), acolhidoEnviado.getNomeMae());
+        assertEquals(requestDto.profissao(), acolhidoEnviado.getProfissao());
+        assertEquals(requestDto.educationLevel(), acolhidoEnviado.getEducationLevel());
         assertTrue(acolhidoEnviado.getAtivo());
         assertSame(responsavel, acolhidoEnviado.getResponsavel());
         assertNotNull(acolhidoEnviado.getEndereco());
@@ -338,8 +345,8 @@ class AcolhidoControllerTest
         Endereco endereco = EnderecoTestBuilder.newEndereco().setLogradouro("Avenida Paulista").setNumero(1000).setBairro("Bela Vista").setCidade("São Paulo").setEstado("SP").setComplemento("Apartamento 10").build();
         EnderecoDto enderecoDto = new EnderecoDto(endereco.getLogradouro(), endereco.getNumero(), endereco.getBairro(), endereco.getCidade(), endereco.getEstado(), endereco.getCep(), endereco.getComplemento());
         Responsavel responsavel = ResponsavelTestBuilder.newResponsavel().setId(5L).build();
-        AcolhidoUpdateRequestDto requestDto = new AcolhidoUpdateRequestDto("Maria Souza", "11144477735", "maria.souza@email.com", LocalDate.of(1998, 5, 20), enderecoDto, "11988887777", responsavel.getId(), false, "1133334444", Etnia.BRANCO, "Feminino", "Heterossexual", "Filha");
-        Acolhido acolhidoAtualizado = AcolhidoTestBuilder.newAcolhido().setId(1L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setDataNascimento(requestDto.dataNascimento()).setMoradorRua(requestDto.moradorRua()).setEndereco(endereco).setTelefone(requestDto.telefone()).setTelefone2(requestDto.telefone2()).setEtnia(requestDto.etnia()).setGenero(requestDto.genero()).setOrientacaoSexual(requestDto.orientacaoSexual()).setGrauParentesco(requestDto.grauParentesco()).setResponsavel(responsavel).build();
+        AcolhidoUpdateRequestDto requestDto = new AcolhidoUpdateRequestDto("Maria Souza", "11144477735", "maria.souza@email.com", LocalDate.of(1998, 5, 20), enderecoDto, "11988887777", responsavel.getId(), false, "1133334444", Etnia.BRANCO, "Feminino", "Heterossexual", "Filha", "Mariana Souza", "cozinheira", EducationLevel.ENSINO_SUPERIOR_INCOMPLETO);
+        Acolhido acolhidoAtualizado = AcolhidoTestBuilder.newAcolhido().setId(1L).setNome(requestDto.nome()).setCpf(requestDto.cpf()).setEmail(requestDto.email()).setDataNascimento(requestDto.dataNascimento()).setMoradorRua(requestDto.moradorRua()).setEndereco(endereco).setTelefone(requestDto.telefone()).setTelefone2(requestDto.telefone2()).setEtnia(requestDto.etnia()).setGenero(requestDto.genero()).setOrientacaoSexual(requestDto.orientacaoSexual()).setGrauParentesco(requestDto.grauParentesco()).setNomeMae(requestDto.nomeMae()).setProfissao(requestDto.profissao()).setEducationLevel(requestDto.educationLevel()).setResponsavel(responsavel).build();
 
         Mockito.when(responsavelService.findResponsavelById(requestDto.responsavelId())).thenReturn(responsavel);
         Mockito.when(service.updateAcolhido(Mockito.eq(1L), Mockito.any(Acolhido.class))).thenReturn(acolhidoAtualizado);
@@ -365,6 +372,9 @@ class AcolhidoControllerTest
         assertEquals(acolhidoAtualizado.getGenero(), responseBody.genero());
         assertEquals(acolhidoAtualizado.getOrientacaoSexual(), responseBody.orientacaoSexual());
         assertEquals(acolhidoAtualizado.getGrauParentesco(), responseBody.grauParentesco());
+        assertEquals(acolhidoAtualizado.getNomeMae(), responseBody.nomeMae());
+        assertEquals(acolhidoAtualizado.getProfissao(), responseBody.profissao());
+        assertEquals(acolhidoAtualizado.getEducationLevel(), responseBody.educationLevel());
         assertEquals(acolhidoAtualizado.getAtivo(), responseBody.ativo());
         assertNotNull(responseBody.endereco());
         assertNotNull(responseBody.responsavel());
@@ -389,6 +399,9 @@ class AcolhidoControllerTest
         assertEquals(requestDto.genero(), acolhidoEnviado.getGenero());
         assertEquals(requestDto.orientacaoSexual(), acolhidoEnviado.getOrientacaoSexual());
         assertEquals(requestDto.grauParentesco(), acolhidoEnviado.getGrauParentesco());
+        assertEquals(requestDto.nomeMae(), acolhidoEnviado.getNomeMae());
+        assertEquals(requestDto.profissao(), acolhidoEnviado.getProfissao());
+        assertEquals(requestDto.educationLevel(), acolhidoEnviado.getEducationLevel());
         assertSame(responsavel, acolhidoEnviado.getResponsavel());
         assertNotNull(acolhidoEnviado.getEndereco());
         assertEquals(enderecoDto.logradouro(), acolhidoEnviado.getEndereco().getLogradouro());

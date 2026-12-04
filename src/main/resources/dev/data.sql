@@ -45,30 +45,38 @@ INSERT INTO responsaveis (id, nome, email, cpf, telefone, endereco, profissao, a
 INSERT INTO acolhidos
     (id, data_criacao, nome, email, cpf, morador_rua, endereco, telefone,
      telefone2, data_nascimento, etnia, genero, orientacao_sexual, responsavel_id,
-     grau_parentesco, ativo)
+     grau_parentesco, nome_mae, profissao, education_level, ativo)
 VALUES
     (1, CURRENT_TIMESTAMP, 'Gabriel Santos', 'gabriel.santos@teste.local', '39053344705', FALSE,
      'Avenida Paulista, 1000 - Bela Vista - São Paulo/SP - CEP: 01310100 - Apartamento 42',
-     '11955551234', NULL, DATE '1990-03-15', 'PARDO', 'Masculino', 'Heterossexual', 1, 'Filho', TRUE),
+     '11955551234', NULL, DATE '1990-03-15', 'PARDO', 'Masculino', 'Heterossexual', 1, 'Filho',
+     'Maria Santos', 'auxiliar administrativo', 'ENSINO_MEDIO_COMPLETO', TRUE),
     (2, CURRENT_TIMESTAMP, 'Juliana Oliveira', 'juliana.oliveira@teste.local', '16899535009', FALSE,
      'Avenida Afonso Pena, 1500 - Centro - Belo Horizonte/MG - CEP: 30140071',
-     '31955552345', NULL, DATE '1987-07-22', 'BRANCO', 'Feminino', 'Heterossexual', 2, 'Filha', TRUE),
+     '31955552345', NULL, DATE '1987-07-22', 'BRANCO', 'Feminino', 'Heterossexual', 2, 'Filha',
+     'Helena Oliveira', 'cozinheira', 'ENSINO_SUPERIOR_COMPLETO', TRUE),
     (3, CURRENT_TIMESTAMP, 'Marcos Pereira', 'marcos.pereira@teste.local', '98765432100', TRUE,
-     NULL, '21955553456', NULL, DATE '1979-12-03', 'PRETO', 'Masculino', 'Não informado.', 1, 'Filho', FALSE),
+     NULL, '21955553456', NULL, DATE '1979-12-03', 'PRETO', 'Masculino', 'Não informado.', 1, 'Filho',
+     'Rosa Pereira', 'pedreiro', 'ENSINO_FUNDAMENTAL_INCOMPLETO', FALSE),
     (4, CURRENT_TIMESTAMP, 'Lucas Almeida', 'lucas.almeida@teste.local', '71460293878', FALSE,
      'Avenida Paulista, 1100 - Bela Vista - São Paulo/SP - CEP: 01310100',
-     '11988881111', NULL, DATE '1991-05-10', 'PARDO', 'Masculino', 'Heterossexual', 1, 'Filho', TRUE),
+     '11988881111', NULL, DATE '1991-05-10', 'PARDO', 'Masculino', 'Heterossexual', 1, 'Filho',
+     'Patricia Almeida', 'motorista', 'ENSINO_MEDIO_COMPLETO', TRUE),
     (5, CURRENT_TIMESTAMP, 'Pedro Henrique', 'pedro.henrique@teste.local', '82571304941', FALSE,
      'Avenida Afonso Pena, 1600 - Centro - Belo Horizonte/MG - CEP: 30140071',
-     '31988882222', NULL, DATE '1989-08-21', 'BRANCO', 'Masculino', 'Heterossexual', 2, 'Filho', TRUE),
+     '31988882222', NULL, DATE '1989-08-21', 'BRANCO', 'Masculino', 'Heterossexual', 2, 'Filho',
+     'Helena Oliveira', 'técnico de enfermagem', 'ENSINO_SUPERIOR_INCOMPLETO', TRUE),
     (6, CURRENT_TIMESTAMP, 'Rafael Martins', 'rafael.martins@teste.local', '93682415033', TRUE,
-     NULL, '11988883333', NULL, DATE '1985-02-14', 'NAO_INFORMADO', 'Masculino', 'Não informado.', 1, 'Filho', TRUE),
+     NULL, '11988883333', NULL, DATE '1985-02-14', 'NAO_INFORMADO', 'Masculino', 'Não informado.', 1, 'Filho',
+     'Sandra Martins', 'servente', 'NAO_INFORMADA', TRUE),
     (7, CURRENT_TIMESTAMP, 'Felipe Rocha', 'felipe.rocha@teste.local', '14793526160', FALSE,
      'Rua da Bahia, 1300 - Centro - Belo Horizonte/MG - CEP: 30160011',
-     '31988884444', NULL, DATE '1993-10-07', 'AMARELO', 'Masculino', 'Bissexual', 2, 'Filho', TRUE),
+     '31988884444', NULL, DATE '1993-10-07', 'AMARELO', 'Masculino', 'Bissexual', 2, 'Filho',
+     'Lúcia Rocha', 'vendedor', 'ENSINO_MEDIO_INCOMPLETO', TRUE),
     (8, CURRENT_TIMESTAMP, 'Acolhido para teste de exclusão', 'acolhido.exclusao@teste.local', '93541134780', FALSE,
      'Avenida Paulista, 1200 - Bela Vista - São Paulo/SP - CEP: 01310100',
-     '11977778888', NULL, DATE '1995-06-12', 'NAO_INFORMADO', 'Não informado.', 'Não informado.', 1, 'Parente', TRUE);
+     '11977778888', NULL, DATE '1995-06-12', 'NAO_INFORMADO', 'Masculino', 'Não informado.', 1, 'Parente',
+     'Maria do Carmo', 'auxiliar de limpeza', 'ENSINO_FUNDAMENTAL_COMPLETO', TRUE);
 
 INSERT INTO medicamento (id, nome, preco, quantidade_estoque, quantidade_minima) VALUES
     (1, 'Dipirona 500mg', 12.50, 50, 10),

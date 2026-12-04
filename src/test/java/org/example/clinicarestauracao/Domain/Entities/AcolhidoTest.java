@@ -6,12 +6,14 @@ import org.example.clinicarestauracao.Application.Exceptions.Acolhido.AcolhidoWi
 import org.example.clinicarestauracao.Builders.AcolhidoTestBuilder;
 import org.example.clinicarestauracao.Builders.EnderecoTestBuilder;
 import org.example.clinicarestauracao.Builders.ResponsavelTestBuilder;
+import org.example.clinicarestauracao.Domain.Enums.EducationLevel;
 import org.example.clinicarestauracao.Domain.Enums.Etnia;
 import org.example.clinicarestauracao.Domain.ValueObjects.Endereco;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EmptySource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -207,6 +209,36 @@ class AcolhidoTest
         assertEquals(Etnia.PRETO, acolhido.getEtnia());
         assertEquals("Masculino", acolhido.getGenero());
         assertEquals("Bissexual", acolhido.getOrientacaoSexual());
+    }
+
+    @DisplayName("Deve preservar nome da mãe, profissão e escolaridade ao recuperar um acolhido")
+    @Test
+    void shouldPreserveNewFieldsWhenRecoveringAcolhido()
+    {
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido()
+                .setNomeMae("  Ana Souza  ")
+                .setProfissao("  MÉDICA  ")
+                .setEducationLevel(EducationLevel.ENSINO_SUPERIOR_COMPLETO)
+                .build();
+
+        assertAll(
+                () -> assertEquals("Ana Souza", acolhido.getNomeMae()),
+                () -> assertEquals("médica", acolhido.getProfissao()),
+                () -> assertEquals(EducationLevel.ENSINO_SUPERIOR_COMPLETO, acolhido.getEducationLevel())
+        );
+    }
+
+    @DisplayName("Deve usar os valores padrão dos novos campos ao criar um acolhido")
+    @Test
+    void shouldSetNewFieldDefaultsWhenCreatingAcolhido()
+    {
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().buildForCreate();
+
+        assertAll(
+                () -> assertEquals("Maria Silva", acolhido.getNomeMae()),
+                () -> assertEquals("professora", acolhido.getProfissao()),
+                () -> assertEquals(EducationLevel.NAO_INFORMADA, acolhido.getEducationLevel())
+        );
     }
 
     @DisplayName("Deve aplicar os valores não informados ao criar um acolhido")
@@ -913,6 +945,164 @@ class AcolhidoTest
                 () -> acolhido.setGrauParentesco(grauParentesco));
 
         assertEquals("O gau de parentesco entre acolhido e responsável não pode ser nulo ou vazio.", exception.getMessage());
+    }
+
+    // Testes setNomeMae
+
+    @DisplayName("Deve remover espaços externos do nome da mãe")
+    @Test
+    void shouldTrimNomeMae()
+    {
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido()
+                .setNomeMae("  Ana Souza  ")
+                .build();
+
+        assertEquals("Ana Souza", acolhido.getNomeMae());
+    }
+
+    @DisplayName("Deve rejeitar nome da mãe nulo ou em branco")
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void shouldRejectNullOrBlankNomeMae(String nomeMae)
+    {
+        AcolhidoWithInvalidInformationException exception = assertThrows(
+                AcolhidoWithInvalidInformationException.class,
+                () -> AcolhidoTestBuilder.newAcolhido().setNomeMae(nomeMae).build());
+
+        assertEquals("Nome da mãe deve ser informado", exception.getMessage());
+    }
+
+    @DisplayName("Deve rejeitar nome da mãe com menos de três caracteres após normalização")
+    @ParameterizedTest
+    @ValueSource(strings = {"A", "Jo", "  Jo  "})
+    void shouldRejectNomeMaeShorterThanThreeCharacters(String nomeMae)
+    {
+        AcolhidoWithInvalidInformationException exception = assertThrows(
+                AcolhidoWithInvalidInformationException.class,
+                () -> AcolhidoTestBuilder.newAcolhido().setNomeMae(nomeMae).build());
+
+        assertEquals("Nome da mãe deve possuir pelo menos 3 caracteres.", exception.getMessage());
+    }
+
+    @DisplayName("Deve aceitar nome da mãe nos limites de comprimento")
+    @ParameterizedTest
+    @ValueSource(ints = {3, 250})
+    void shouldAcceptNomeMaeAtLengthBoundaries(int length)
+    {
+        String nomeMae = "A".repeat(length);
+
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().setNomeMae(nomeMae).build();
+
+        assertEquals(nomeMae, acolhido.getNomeMae());
+    }
+
+    @DisplayName("Deve rejeitar nome da mãe com mais de 250 caracteres")
+    @Test
+    void shouldRejectNomeMaeLongerThan250Characters()
+    {
+        String nomeMae = "A".repeat(251);
+
+        AcolhidoWithInvalidInformationException exception = assertThrows(
+                AcolhidoWithInvalidInformationException.class,
+                () -> AcolhidoTestBuilder.newAcolhido().setNomeMae(nomeMae).build());
+
+        assertEquals("Nome da mãe deve possuir no máximo 250 caracteres.", exception.getMessage());
+    }
+
+    // Testes setProfissao
+
+    @DisplayName("Deve remover espaços externos e converter profissão para minúsculas")
+    @Test
+    void shouldNormalizeProfissao()
+    {
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido()
+                .setProfissao("  MÉDICA  ")
+                .build();
+
+        assertEquals("médica", acolhido.getProfissao());
+    }
+
+    @DisplayName("Deve rejeitar profissão nula ou em branco")
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void shouldRejectNullOrBlankProfissao(String profissao)
+    {
+        AcolhidoWithInvalidInformationException exception = assertThrows(
+                AcolhidoWithInvalidInformationException.class,
+                () -> AcolhidoTestBuilder.newAcolhido().setProfissao(profissao).build());
+
+        assertEquals("Profissão deve ser informada.", exception.getMessage());
+    }
+
+    @DisplayName("Deve rejeitar profissão com menos de dois caracteres")
+    @Test
+    void shouldRejectProfissaoShorterThanTwoCharacters()
+    {
+        AcolhidoWithInvalidInformationException exception = assertThrows(
+                AcolhidoWithInvalidInformationException.class,
+                () -> AcolhidoTestBuilder.newAcolhido().setProfissao("A").build());
+
+        assertEquals("Profissão deve possuir pelo menos 2 caracteres.", exception.getMessage());
+    }
+
+    @DisplayName("Deve aceitar profissão com dois caracteres")
+    @Test
+    void shouldAcceptProfissaoWithTwoCharacters()
+    {
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().setProfissao("TI").build();
+
+        assertEquals("ti", acolhido.getProfissao());
+    }
+
+    @DisplayName("Deve aceitar profissão com 250 caracteres")
+    @Test
+    void shouldAcceptProfissaoWith250Characters()
+    {
+        String profissao = "A".repeat(250);
+
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido().setProfissao(profissao).build();
+
+        assertEquals(profissao.toLowerCase(), acolhido.getProfissao());
+    }
+
+    @DisplayName("Deve rejeitar profissão com mais de 250 caracteres")
+    @Test
+    void shouldRejectProfissaoLongerThan250Characters()
+    {
+        String profissao = "A".repeat(251);
+
+        AcolhidoWithInvalidInformationException exception = assertThrows(
+                AcolhidoWithInvalidInformationException.class,
+                () -> AcolhidoTestBuilder.newAcolhido().setProfissao(profissao).build());
+
+        assertEquals("Profissão deve possuir no máximo 250 caracteres.", exception.getMessage());
+    }
+
+    // Testes setEducationLevel
+
+    @DisplayName("Deve aceitar qualquer nível de escolaridade definido no enum")
+    @ParameterizedTest
+    @EnumSource(EducationLevel.class)
+    void shouldAcceptEveryEducationLevel(EducationLevel educationLevel)
+    {
+        Acolhido acolhido = AcolhidoTestBuilder.newAcolhido()
+                .setEducationLevel(educationLevel)
+                .build();
+
+        assertEquals(educationLevel, acolhido.getEducationLevel());
+    }
+
+    @DisplayName("Deve rejeitar escolaridade nula")
+    @Test
+    void shouldRejectNullEducationLevel()
+    {
+        AcolhidoWithInvalidInformationException exception = assertThrows(
+                AcolhidoWithInvalidInformationException.class,
+                () -> AcolhidoTestBuilder.newAcolhido().setEducationLevel(null).build());
+
+        assertEquals("Escolaridade deve ser informada.", exception.getMessage());
     }
 
     // Testes para estado ativo

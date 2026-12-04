@@ -146,6 +146,9 @@ public class AcolhidoService
         acolhidoToUpdate.setOrientacaoSexual(acolhido.getOrientacaoSexual());
         acolhidoToUpdate.setGenero(acolhido.getGenero());
         acolhidoToUpdate.setGrauParentesco(acolhido.getGrauParentesco());
+        acolhidoToUpdate.setNomeMae(acolhido.getNomeMae());
+        acolhidoToUpdate.setProfissao(acolhido.getProfissao());
+        acolhidoToUpdate.setEducationLevel(acolhido.getEducationLevel());
 
 
         if (houveTroca && responsavelAnterior.isAtivo() && !repository.existsByResponsavelIdAndAtivoTrueAndIdNot(responsavelAnterior.getId(), acolhidoToUpdate.getId()))

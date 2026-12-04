@@ -2,6 +2,7 @@ package org.example.clinicarestauracao.Builders;
 
 import org.example.clinicarestauracao.Domain.Entities.Acolhido;
 import org.example.clinicarestauracao.Domain.Entities.Responsavel;
+import org.example.clinicarestauracao.Domain.Enums.EducationLevel;
 import org.example.clinicarestauracao.Domain.Enums.Etnia;
 import org.example.clinicarestauracao.Domain.ValueObjects.Endereco;
 
@@ -25,6 +26,9 @@ public class AcolhidoTestBuilder
     private LocalDateTime dataCriacao = LocalDateTime.of(2020, 1, 2, 3, 4);
     private Responsavel responsavel = ResponsavelTestBuilder.newResponsavel().build();
     private String grauParentesco = "Filha";
+    private String nomeMae = "Maria Silva";
+    private String profissao = "professora";
+    private EducationLevel educationLevel = EducationLevel.NAO_INFORMADA;
     private Boolean ativo = true;
 
     public static AcolhidoTestBuilder newAcolhido()
@@ -122,6 +126,24 @@ public class AcolhidoTestBuilder
         return this;
     }
 
+    public AcolhidoTestBuilder setNomeMae(String nomeMae)
+    {
+        this.nomeMae = nomeMae;
+        return this;
+    }
+
+    public AcolhidoTestBuilder setProfissao(String profissao)
+    {
+        this.profissao = profissao;
+        return this;
+    }
+
+    public AcolhidoTestBuilder setEducationLevel(EducationLevel educationLevel)
+    {
+        this.educationLevel = educationLevel;
+        return this;
+    }
+
     public AcolhidoTestBuilder setAtivo(Boolean ativo)
     {
         this.ativo = ativo;
@@ -130,12 +152,12 @@ public class AcolhidoTestBuilder
 
     public Acolhido build()
     {
-        return new Acolhido(id, dataCriacao, nome, email, cpf, moradorRua, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco, ativo);
+        return new Acolhido(id, dataCriacao, nome, email, cpf, moradorRua, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco, nomeMae, profissao, educationLevel, ativo);
     }
 
     public Acolhido buildForCreate()
     {
-        return new Acolhido(nome, email, cpf, moradorRua, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco);
+        return new Acolhido(nome, email, cpf, moradorRua, endereco, telefone, telefone2, dataNascimento, etnia, genero, orientacaoSexual, responsavel, grauParentesco, nomeMae, profissao, educationLevel);
     }
 
 }

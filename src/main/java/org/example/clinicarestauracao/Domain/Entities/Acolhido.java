@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.example.clinicarestauracao.Application.Exceptions.Acolhido.AcolhidoWithInvalidInformationException;
+import org.example.clinicarestauracao.Domain.Enums.EducationLevel;
 import org.example.clinicarestauracao.Domain.Enums.Etnia;
 import org.example.clinicarestauracao.Domain.Validation.CpfValidator;
 import org.example.clinicarestauracao.Domain.Validation.EmailValidator;
@@ -14,6 +15,7 @@ import org.example.clinicarestauracao.Infrastruct.Database.Converters.EnderecoCo
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Entity
 @Data
@@ -57,9 +59,16 @@ public class Acolhido
     @Column(nullable = false)
     private String grauParentesco;
     @Column(nullable = false)
+    private String nomeMae;
+    @Column(nullable =  false)
+    private String profissao;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private EducationLevel educationLevel;
+    @Column(nullable = false)
     private Boolean ativo;
 
-    public Acolhido(Long id, LocalDateTime dataCriacao, String nome, String email, String cpf, Boolean moradorRua, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco, Boolean ativo)
+    public Acolhido(Long id, LocalDateTime dataCriacao, String nome, String email, String cpf, Boolean moradorRua, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco, String nomeMae, String profissao, EducationLevel educationLevel, Boolean ativo)
     {
         setId(id);
         setDataCriacao(dataCriacao);
@@ -75,10 +84,13 @@ public class Acolhido
         setOrientacaoSexual(orientacaoSexual);
         setResponsavel(responsavel);
         setGrauParentesco(grauParentesco);
+        setNomeMae(nomeMae);
+        setProfissao(profissao);
+        setEducationLevel(educationLevel);
         setAtivo(ativo);
     }
 
-    public Acolhido(String nome, String email, String cpf, Boolean moradorRua, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco)
+    public Acolhido(String nome, String email, String cpf, Boolean moradorRua, Endereco endereco, String telefone, String telefone2, LocalDate dataNascimento, Etnia etnia, String genero, String orientacaoSexual, Responsavel responsavel, String grauParentesco, String nomeMae, String profissao, EducationLevel educationLevel)
     {
         setDataCriacao(LocalDateTime.now());
         setNome(nome);
@@ -93,6 +105,9 @@ public class Acolhido
         setOrientacaoSexual(orientacaoSexual);
         setResponsavelCreate(responsavel);
         setGrauParentesco(grauParentesco);
+        setNomeMae(nomeMae);
+        setProfissao(profissao);
+        setEducationLevel(educationLevel);
         setAtivo(true);
     }
 
@@ -357,6 +372,58 @@ public class Acolhido
         }
 
         this.grauParentesco = grauParentesco;
+    }
+
+    public void setNomeMae(String nomeMae)
+    {
+        if (nomeMae == null || nomeMae.isBlank())
+        {
+            throw new AcolhidoWithInvalidInformationException("Nome da mãe deve ser informado");
+        }
+
+        String formatted = nomeMae.strip();
+
+        if (formatted.length() < 3)
+        {
+            throw new AcolhidoWithInvalidInformationException("Nome da mãe deve possuir pelo menos 3 caracteres.");
+        }
+        if (formatted.length() > 250)
+        {
+            throw new AcolhidoWithInvalidInformationException("Nome da mãe deve possuir no máximo 250 caracteres.");
+        }
+
+        this.nomeMae = formatted;
+    }
+
+    public void setProfissao(String profissao)
+    {
+        if (profissao == null || profissao.isBlank())
+        {
+            throw new AcolhidoWithInvalidInformationException("Profissão deve ser informada.");
+        }
+
+        String formatted = profissao.strip().toLowerCase(Locale.ROOT);
+
+        if (formatted.length() < 2)
+        {
+            throw new AcolhidoWithInvalidInformationException("Profissão deve possuir pelo menos 2 caracteres.");
+        }
+        if (formatted.length() > 250)
+        {
+            throw new AcolhidoWithInvalidInformationException("Profissão deve possuir no máximo 250 caracteres.");
+        }
+
+        this.profissao = formatted;
+    }
+
+    public void setEducationLevel(EducationLevel educationLevel)
+    {
+        if (educationLevel == null)
+        {
+            throw new AcolhidoWithInvalidInformationException("Escolaridade deve ser informada.");
+        }
+
+        this.educationLevel = educationLevel;
     }
 
     private void setAtivo(Boolean ativo)
